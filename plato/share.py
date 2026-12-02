@@ -173,7 +173,7 @@ body{display:flex;flex-direction:column}
     markers[i] = L.marker([p.lat, p.lng], {icon: icon, title: p.name}).addTo(map).bindPopup(details(p));
     pts.push([p.lat, p.lng]);
   });
-  if (pts.length) map.fitBounds(pts, {padding: [40, 40], maxZoom: 15}); else map.setView([39.9526, -75.1652], 12);
+  if (pts.length) map.fitBounds(pts, {padding: [40, 40], maxZoom: 15}); else map.setView([35.2271, -80.8431], 12);
   listEl.addEventListener('click', function (ev) {
     var el = ev.target.closest('.sh-item'); if (!el || !markers[el.dataset.i]) return;
     var m = markers[el.dataset.i]; map.setView(m.getLatLng(), Math.max(map.getZoom(), 15)); m.openPopup();

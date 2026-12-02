@@ -8,7 +8,7 @@
 
   function blank() {
     return { version: 1, places: [], lists: [], list_items: [], tags: [], geocode_cache: {},
-      settings: { home_lat: 39.9526, home_lng: -75.1652, default_zoom: 13 } };
+      settings: { home_lat: 35.2271, home_lng: -80.8431, default_zoom: 13 } };
   }
   function shape(doc) {
     var base = blank();

@@ -17,8 +17,8 @@ except Exception:  # tzdata missing (Windows without the package): fall back to 
 PALETTE = ["#d9534f", "#5bc0de", "#5cb85c", "#f0ad4e", "#337ab7",
            "#9b59b6", "#e67e22", "#1abc9c", "#e83e8c", "#7f8c8d"]
 STATUSES = ("recommend", "want_to_try", "been", "avoid")
-# Default home: Philadelphia City Hall. Change it in Settings on the map page.
-DEFAULT_SETTINGS = {"home_lat": 39.9526, "home_lng": -75.1652, "default_zoom": 13}
+# Default home: Uptown Charlotte (Trade & Tryon). Change it in Settings on the map page.
+DEFAULT_SETTINGS = {"home_lat": 35.2271, "home_lng": -80.8431, "default_zoom": 13}
 
 
 def now_iso():

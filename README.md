@@ -29,7 +29,7 @@ On macOS/Linux: `python3 server.py`.
 | `ANTHROPIC_API_KEY` | none | Turns on "Ask Plato" |
 | `PLATO_MODEL` | `claude-opus-5-5` | Model for Ask Plato |
 
-Home location and default zoom: the ⚙ button (defaults to Philadelphia City Hall).
+Home location and default zoom: the ⚙ button (defaults to Uptown Charlotte).
 
 ## Screens
 
