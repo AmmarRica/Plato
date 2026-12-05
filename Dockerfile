@@ -5,5 +5,5 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 ENV PLATO_HOST=0.0.0.0
-# Required: set PLATO_PASSWORD in the host's secret settings. The host sets PORT.
+# No login: keep the port on a private network. Cloud hosts set PORT.
 CMD ["python", "server.py"]

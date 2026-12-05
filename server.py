@@ -3,8 +3,6 @@
 Serves the pages in web/ and a small JSON API under /api/.
 Run:  python server.py     (or ./start.ps1 on Windows)
 """
-import base64
-import hmac
 import json
 import mimetypes
 import os
@@ -28,7 +26,6 @@ EXPORTS_DIR = os.path.join(ROOT, "exports")
 CSS_FILE = os.path.join(STYLE_DIR, "plato-bootstrap.css")
 DATA_FILE = env.get("PLATO_DATA", os.path.join(ROOT, "data", "plato.json"))
 MAX_BODY = 60 * 1024 * 1024
-PASSWORD = env.get("PLATO_PASSWORD")     # set it to use Plato from a phone or a cloud host
 
 STORE = Store(DATA_FILE)
 GEOCODER = Geocoder(STORE)
@@ -117,21 +114,6 @@ class Handler(BaseHTTPRequestHandler):
             raise ApiError(400, "request body must be a JSON object")
         return data
 
-    def is_local(self):
-        host = self.client_address[0]
-        return host.startswith("127.") or host in ("::1", "::ffff:127.0.0.1")
-
-    def authorized(self):
-        """HTTP Basic auth: any user name, password = PLATO_PASSWORD."""
-        kind, _, token = (self.headers.get("Authorization") or "").partition(" ")
-        if kind.lower() != "basic":
-            return False
-        try:
-            given = base64.b64decode(token).decode("utf-8").partition(":")[2]
-        except (ValueError, UnicodeDecodeError):
-            return False
-        return hmac.compare_digest(given.encode("utf-8"), PASSWORD.encode("utf-8"))
-
     def send_file(self, base, rel):
         full = os.path.realpath(os.path.join(base, rel.lstrip("/")))
         if not full.startswith(os.path.realpath(base) + os.sep) or not os.path.isfile(full):
@@ -159,23 +141,14 @@ class Handler(BaseHTTPRequestHandler):
     # ----- routes -----
     def route(self, method, path):
         read = method in ("GET", "HEAD")
-        # Shared pages (and the files they need) are the only thing other
-        # machines may see when the server is opened up with PLATO_HOST.
+        # No login: who can reach the app is set by PLATO_HOST (127.0.0.1 =
+        # this computer only; 0.0.0.0 = anyone who can reach the port).
         if read and path.startswith("/s/"):
             return self.shared_page(path[3:].strip("/"))
         if read and path.startswith("/style-guide/"):
             return self.send_file(STYLE_DIR, path[len("/style-guide/"):])
         if read and path.startswith("/vendor/"):
             return self.send_file(WEB_DIR, path)
-        if PASSWORD:
-            if not self.authorized():
-                self.send_response(401)
-                self.send_header("WWW-Authenticate", 'Basic realm="Plato", charset="UTF-8"')
-                self.send_header("Content-Length", "0")
-                self.end_headers()
-                return
-        elif not self.is_local():
-            raise ApiError(403, "only shared pages are available remotely (set PLATO_PASSWORD to allow more)")
 
         if path.startswith("/api/"):
             return self.api(method, path[5:].strip("/"))

@@ -1,5 +1,5 @@
 # Plato as a Portainer stack (or: docker compose up -d --build).
-# Set PLATO_PASSWORD in the stack's environment variables before deploying.
+# No login: anyone who can reach port 8765 can use and edit the map. Keep it on your home network.
 services:
   plato:
     build: .
@@ -11,7 +11,6 @@ services:
     environment:
       PLATO_HOST: 0.0.0.0
       PLATO_PORT: "8765"
-      PLATO_PASSWORD: ${PLATO_PASSWORD:?set PLATO_PASSWORD}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes:
       - plato-data:/app/data

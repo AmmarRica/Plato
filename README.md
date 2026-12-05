@@ -24,7 +24,7 @@ On macOS/Linux: `python3 server.py`.
 | Setting (`.env`, see `.env.example`) | Default | Purpose |
 |---|---|---|
 | `PLATO_PORT` | `8765` | Port |
-| `PLATO_HOST` | `127.0.0.1` | `0.0.0.0` lets other machines open `/s/<slug>` pages only; the app and API stay local |
+| `PLATO_HOST` | `127.0.0.1` | `0.0.0.0` lets every device on your network use the app (no login) |
 | `PLATO_CONTACT` | none | Contact added to the Nominatim User-Agent |
 | `ANTHROPIC_API_KEY` | none | Turns on "Ask Plato" |
 | `PLATO_MODEL` | `claude-opus-5-5` | Model for Ask Plato |
@@ -83,29 +83,29 @@ rating, status, public note, must-order, the per-list note and the added date. P
 
 ## Use it from a phone or a cloud host
 
-By default only this computer can open the app. To open it elsewhere, set a password in `.env`:
+There is no login. By default only this computer can open the app. To open it from other devices, set in `.env`:
 
 ```
 PLATO_HOST=0.0.0.0
-PLATO_PASSWORD=choose-a-long-one
 ```
 
 | Where | How |
 |---|---|
-| Phone on the same Wi-Fi | Restart, then open `http://<this-computer's-IP>:8765/`. Any user name, the password above. Plain HTTP: home network only. |
-| Cloud host (Render, Fly.io, Railway, Azure App Service...) | Deploy the included `Dockerfile`, set `PLATO_PASSWORD` as a secret, and mount a persistent disk at `/app/data`. The host provides HTTPS. |
+| Phone on the same Wi-Fi | Restart, then open `http://<this-computer's-IP>:8765/`. |
+| Docker / Portainer | `docker-compose.yml` already sets `PLATO_HOST=0.0.0.0`. |
+
+Anyone who can reach the port can view **and edit** the map, so keep it on your home network
+and don't forward port 8765 from your router.
 
 ### Portainer / Docker
 
 `docker-compose.yml` runs Plato on port 8765 with named volumes for `data/` and `exports/`.
 
 1. Portainer → **Stacks → Add stack → Repository**, point it at this repository, compose path `docker-compose.yml`.
-2. Add the environment variable `PLATO_PASSWORD` (and optionally `ANTHROPIC_API_KEY`).
+2. Optionally add the environment variable `ANTHROPIC_API_KEY`.
 3. **Deploy the stack**, then open `http://<docker-host>:8765/`.
 
-Without Portainer: `PLATO_PASSWORD=choose-a-long-one docker compose up -d --build`.
-
-With a password set, everything except `/s/<slug>` shared pages asks for it.
+Without Portainer: `docker compose up -d --build`.
 
 ## Ask Plato (optional)
 
