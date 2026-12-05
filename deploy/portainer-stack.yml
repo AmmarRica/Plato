@@ -1,0 +1,24 @@
+# Plato stack for Portainer. Created automatically by deploy\deploy.ps1 the first time.
+# Host port 8766 because Aiden already uses 8765 on the server. Plato still listens on 8765 inside.
+# PLATO_PASSWORD comes from deploy\portainer.env or ..\plato-password.txt when the stack is created,
+# and is kept in the stack's Environment variables after that.
+services:
+  plato:
+    image: plato:latest
+    container_name: plato
+    restart: unless-stopped
+    ports:
+      - "8766:8765"
+    environment:
+      PLATO_HOST: 0.0.0.0
+      PLATO_PORT: "8765"
+      PLATO_PASSWORD: ${PLATO_PASSWORD:?set PLATO_PASSWORD}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      TZ: America/New_York
+    volumes:
+      - plato-data:/app/data
+      - plato-exports:/app/exports
+
+volumes:
+  plato-data:
+  plato-exports:
