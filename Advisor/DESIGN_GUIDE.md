@@ -8,7 +8,7 @@ One-off work goes in each child's own [FATHER_REQUESTS.md](FATHER_REQUESTS.md). 
 - New features follow the rules now. Old screens get fixed when a father request asks, or when you are already touching that screen.
 - A child may break a rule only if its own CLAUDE.md or this file says why.
 - Rules are numbered `D-###`; add new rules at the bottom of their section with the next free number.
-- The master is in `AI Applications Suite\`. Each child has a read-only copy in its own `father\` folder, refreshed by `sync.ps1`. Edit only the master.
+- The master is in `AI Applications Suite\`. Each child has a read-only copy in its own `Advisor\` folder, refreshed by `sync.ps1`. Edit only the master.
 
 ## Layout
 - **D-001 One screen, no scrolling (desktop).** Show the information on one desktop screen (~1920x1080, browser at 100%) as much as possible. Use tabs, side panels or collapsible sections instead of long scrolling pages. Keep the most-used view as the default tab. Mobile may scroll.

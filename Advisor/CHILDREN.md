@@ -1,7 +1,7 @@
 # Children
 
 Ammar's helper apps. Each lives in its own folder under `C:\Users\Ammar\Desktop\AI Applications`.
-Server: 192.168.0.125 (Portainer :9000). Use this list for rule D-002 (right child, right job). Master in `AI Applications Suite\`; each child has a copy in `father\`.
+Server: 192.168.0.125 (Portainer :9000). Use this list for rule D-002 (right child, right job). Master in `AI Applications Suite\`; each child has a copy in `Advisor\`.
 
 | Child | Folder | Job | Port |
 |---|---|---|---|
