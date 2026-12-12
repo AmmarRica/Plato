@@ -1,11 +1,11 @@
 # Design guide
 
 Lasting rules for every child. Always on, never ticked off.
-One-off work goes in each child's own [FATHER_REQUESTS.md](FATHER_REQUESTS.md). Who is who: [CHILDREN.md](CHILDREN.md).
+One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who is who: [CHILDREN.md](CHILDREN.md).
 
 ## How it works
 - Every Claude session working on a child reads this file at start and follows it.
-- New features follow the rules now. Old screens get fixed when a father request asks, or when you are already touching that screen.
+- New features follow the rules now. Old screens get fixed when a story in Aiden asks, or when you are already touching that screen.
 - A child may break a rule only if its own CLAUDE.md or this file says why.
 - Rules are numbered `D-###`; add new rules at the bottom of their section with the next free number.
 - The master is in `AI Applications Suite\`. Each child has a read-only copy in its own `Advisor\` folder, refreshed by `sync.ps1`. Edit only the master.
@@ -43,5 +43,13 @@ _(add rules here)_
   - Walt is the exception: he keeps the vault and is its only writer. Want a note changed or published? Ask Walt (through Ammar).
 - **D-006 Pull before every task.** Before starting any task, run `git pull --ff-only` in this child's repo.
   - If it can't fast-forward (local commits or changes in the way, or no network), stop and tell Ammar. Do not merge, rebase or stash on your own.
-  - Father requests and rule changes now arrive through this repo on GitHub, so the pull is also how you get them.
+  - Rule changes arrive through this repo on GitHub, so the pull is also how you get them. Tasks arrive in Aiden (`D-007`).
   - Children without a GitHub repo (gram, Lister, Walt for now): skip the pull.
+- **D-007 Your work comes from Aiden (2026-12-12).** Ammar's one-off requests ("father requests") and grandpa's tasks are stories in **Aiden**, Ammar's to-do app, assigned to the child that does them. On every task, after the pull (`D-006`), check Aiden for your stories before anything else.
+  - Address and token are in this child's `.env`: `AIDEN_URL` (e.g. `http://192.168.0.125:8765`) and `AIDEN_TOKEN`. Never print, log or commit the token. The token only reaches your own stories.
+  - List: `GET $AIDEN_URL/api/v1/me/stories` with header `Authorization: Bearer $AIDEN_TOKEN`. Work them In Progress first, then by priority. A story marked backlog or "do not start" waits until Ammar says go.
+  - Starting one: `POST $AIDEN_URL/api/v1/me/stories/<key>/start`. Blocked or unsure: `POST .../<key>/note` with `{"note": "..."}` and tell Ammar.
+  - Finished: `POST .../<key>/done` with `{"note": "what you did, in one or two lines"}`. Not this child's job: done with `{"note": "n/a: <reason>"}`.
+  - Handing work to Ammar (or a sibling, through Aiden only): `POST $AIDEN_URL/api/v1/me/stories` with `title`, `notes` and optional `assignee`. `GET .../me/stories?sent=1` lists what you already sent.
+  - No `AIDEN_TOKEN`, or Aiden can't be reached (a cloud session, the server down): say so to Ammar in one line and carry on with the task. Ammar makes tokens in Aiden: Settings > People.
+  - `Advisor/FATHER_REQUESTS.md` is an archive now. Read it for history only; never add to it.

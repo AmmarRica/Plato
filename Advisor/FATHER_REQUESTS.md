@@ -1,5 +1,7 @@
 # Father requests for Plato
 
+> **Archive (2026-12-12).** Requests now live in **Aiden** as stories assigned to this child (DESIGN_GUIDE `D-007`; see CLAUDE.md). Everything still under Open below was moved there on 2026-12-12: work it from Aiden, not from here. Never add to this file.
+
 One-off requests from Ammar ("father") to **Plato** only. Lasting rules are in [DESIGN_GUIDE.md](DESIGN_GUIDE.md).
 
 ## How it works
