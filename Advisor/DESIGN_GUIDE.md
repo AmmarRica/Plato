@@ -44,7 +44,7 @@ _(add rules here)_
 - **D-006 Pull before every task.** Before starting any task, run `git pull --ff-only` in this child's repo.
   - If it can't fast-forward (local commits or changes in the way, or no network), stop and tell Ammar. Do not merge, rebase or stash on your own.
   - Rule changes arrive through this repo on GitHub, so the pull is also how you get them. Tasks arrive in Aiden (`D-007`).
-  - Children without a GitHub repo (gram, Lister, Walt for now): skip the pull.
+  - Children without a GitHub repo (Lister, and Walt until its move to `AmmarRica/localvault` is done): skip the pull. Gram is on `AmmarRica/gram` since 2026-12-12.
 - **D-007 Your work comes from Aiden (2026-12-12).** Ammar's one-off requests ("father requests") and grandpa's tasks are stories in **Aiden**, Ammar's to-do app, assigned to the child that does them. On every task, after the pull (`D-006`), check Aiden for your stories before anything else.
   - Address and token are in this child's `.env`: `AIDEN_URL` (e.g. `http://192.168.0.125:8765`) and `AIDEN_TOKEN`. Never print, log or commit the token. The token only reaches your own stories.
   - List: `GET $AIDEN_URL/api/v1/me/stories` with header `Authorization: Bearer $AIDEN_TOKEN`. Work them In Progress first, then by priority. A story marked backlog or "do not start" waits until Ammar says go.

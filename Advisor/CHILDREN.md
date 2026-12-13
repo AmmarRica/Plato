@@ -13,4 +13,4 @@ Server: 192.168.0.125 (Portainer :9000). Use this list for rule D-002 (right chi
 | Mark | `Mark\` | Bookmark manager: merges Chrome and Firefox bookmarks, tags, dead-link check, Review mode, saved articles. | 8780 |
 | Plato | `Plato\` | Food map of recommended restaurants, cafés and bars, in lists and tags, shareable read-only. | 8766 |
 | Sunny | `Sunny\` | "The Charlotte Sun": Kindle newspaper (`/`) built from reporters like Mark, managed at `/config`. | 8800 |
-| Walt | `Walt\` | Keeper of the Obsidian vault and electronics inventory; publishes Advisor notes. No web UI. GitHub: `AmmarRica/localvault` (move pending, FR-007). | none |
+| Walt | `Walt\` | Keeper of the Obsidian vault and electronics inventory; publishes Advisor notes. No web UI. GitHub: `AmmarRica/localvault` (Walt's files at root, vault backup in `localvault/`). | none |
