@@ -16,7 +16,42 @@ One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who 
   - Walt: no web UI, so n/a.
 
 ## Look and feel
-_(add rules here)_
+- **D-008 Keyboard shortcuts panel (2026-12-15).** A child with keyboard shortcuts lists all of them in a **Shortcuts** panel at the **bottom left of the sidebar**, always visible on desktop. Mark's sidebar is the model.
+  - One line per shortcut: key chips (small bordered `<kbd>` boxes) on the left, a two-to-four word action on the right. Group same-action keys on one line (e.g. `W` `↑` previous).
+  - The panel is the documentation: every shortcut the app handles is on it, and a new shortcut is added there in the same change. Only show keys that work on the current screen, or mark which screen they belong to.
+  - It folds with the sidebar (a key for that is welcome, e.g. `M`). Mobile: hide it; list swipes/gestures instead if the app has them.
+  - Movement keys: **WASD works the same as the arrow keys** (`W`=`↑`, `A`=`←`, `S`=`↓`, `D`=`→`).
+  - Shortcuts never fire while typing in an input, textarea, select or editable field, and never with Ctrl/Cmd/Alt held unless that is the shortcut.
+  - **Button mapping in Settings.** Settings has a "Button mapping" section listing every shortcut (same names as the panel) with its current key. Ammar clicks an action, presses a new key, and it saves. Example: Mark's Review "Add to Reading" set to `Z`.
+    - The panel, hints on buttons (e.g. `Keep E`) and the key handler all read the same saved map, so a change shows everywhere at once.
+    - If the new key is already used on that screen, say which action has it and offer to swap or cancel. Never leave two actions on one key.
+    - "Reset to defaults" button (whole map) and a reset per row. Save on the server (or the app's settings store), not only in the browser, so it works on every device.
+    - Reserved, can't be mapped: `Esc`, `Tab`, `Enter`, and anything with Ctrl/Cmd/Alt.
+    - **Clash check.** Button mapping scans the whole current map (defaults and saved changes) every time it opens, and after each change, and lists any problems at the top in red with a one-click fix: two actions on the same key on the same screen, a reserved key, a key the panel shows that does nothing, or a key that works but is missing from the panel. Nothing found: a small green "No key clashes".
+  - A child with no keyboard shortcuts: n/a. Don't add shortcuts just for the panel.
+- **D-009 One look: "Aiden Classic" (2026-12-15).** Every child with a web UI looks like classic Bootstrap 3, from one shared stylesheet, `aiden-bootstrap.css`.
+  - The master is in `AI Applications Suite\`; `sync.ps1` puts a copy in your `Advisor\`. Copy it **unchanged** into your own web folder (e.g. `web/css/aiden-bootstrap.css`) and load it first; your own `<child>.css` loads after it. When the Advisor copy changes, copy it again.
+  - No build step, no CDN or web fonts at runtime: everything is served from the child itself (vendor other libraries too, like Plato's Leaflet).
+  - Use the tokens (`var(--accent)` etc.), not new colours: background `#f8f8f8`, panels `#fff`, lines `#ddd`, text `#333`, muted `#6f6f6f`, accent `#337ab7` (dark `#286090`), status good `#5cb85c` / info `#5bc0de` / warn `#f0ad4e` / bad `#d9534f`, sidebar `#222` (active `#080808`).
+  - Font: `"Helvetica Neue", Helvetica, Arial, sans-serif` at 15px; mono `Menlo, Consolas`. Radius 3-4px (6px for modals). Icons: inline SVG line icons (24px viewBox, `stroke="currentColor"`, stroke-width 2), no emoji or icon fonts in the chrome.
+  - Need something the file lacks? Ask grandpa to add it to the master; never edit your copy.
+  - Finley (Streamlit): the same tokens live in `.streamlit/config.toml`; that counts. Sunny: the Kindle paper keeps its own look; `/config` follows this rule. Walt: n/a.
+- **D-010 App shell: dark sidebar, icons when folded, tab bar on phones (2026-12-15).** Mark's sidebar is the model; copy its markup and layout CSS.
+  - Desktop: a dark left sidebar, about 200-220px. Top: brand (square accent logo with a letter or icon, name, short tagline). Then the page links: icon + label, the current one `#080808` with a **3px accent border on the left**. Bottom, in this order: Shortcuts panel (D-008), fold button, version (D-011).
+  - The content area scrolls on its own (D-001); the sidebar stays put.
+  - **Fold to icons** (~52px wide): a fold button plus a key (`M` in Mark), remembered on the device.
+  - **Phone = `max-width: 760px`.** The sidebar becomes a fixed **bottom tab bar**: icon over a short label, the current tab with a 3px accent border on top, brand / shortcuts / fold hidden, `env(safe-area-inset-bottom)` padding. More than 5 pages: the rest go under a "More" tab (Aiden). The page itself scrolls, content has bottom padding so the bar never covers it, toasts sit above the bar, inputs use 16px text so iPhones don't zoom.
+  - No top navbars for page navigation. A thin top strip inside the content for page actions (Aiden's quick add) is fine.
+- **D-011 Standard pieces (2026-12-15).** Use the classes in `aiden-bootstrap.css` before writing your own.
+  - Page head: `.page-head` with the `h1` and the page's buttons on the right.
+  - Cards: `.card` with a `.card-head` grey header strip holding the `h2` and card buttons. KPI tiles: `.kpi`. Tables: `table.data`.
+  - Tabs: `.tabs` for a page's sections, `.pills` for tabs inside a tab. Status labels: `.pill` / `.tag`.
+  - Alerts: `.alert.good / .info / .warn / .bad`. Buttons: `.btn`, `.btn.primary` (one main action per view), `.btn.danger`, `.btn.ghost`, `.btn.small`, `.icon-btn`. Modals `.modal-bg > .modal`; feedback with `.toast`.
+  - Forms: `label.field` (bold label above the input), `.form-grid` (one column on phones), blue focus glow. Save buttons say what they do ("Save", "Add item").
+  - **Empty state:** `.empty` dashed box with one line saying what to do next ("No items yet. Click + New item."). Never a blank panel.
+  - **Error state:** `.error-box` (or `.alert.bad`) with the reason in plain words and a "Try again" button when retrying makes sense. Never a blank page or a raw stack trace. Server down: say so and keep what's on screen.
+  - **Version:** always visible at the bottom of the sidebar as `v1.2.3` (from the server, e.g. `/healthz`, Gram); folded sidebar shows it small; on phones it's at the bottom of Settings.
+  - Phone layouts and keyboard shortcuts follow D-008 and D-010.
 
 ## Behaviour
 - **D-002 Right child, right job.** Check [CHILDREN.md](CHILDREN.md). If Ammar asks this child for something that is another child's job, stop and ask him whether he meant that child instead. Do nothing until he answers. Work that spans several children is fine: say up front which child owns which part.
