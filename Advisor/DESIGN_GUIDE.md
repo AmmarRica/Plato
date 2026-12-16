@@ -16,18 +16,20 @@ One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who 
   - Walt: no web UI, so n/a.
 
 ## Look and feel
-- **D-008 Keyboard shortcuts panel (2026-12-15).** A child with keyboard shortcuts lists all of them in a **Shortcuts** panel at the **bottom left of the sidebar**, always visible on desktop. Mark's sidebar is the model.
+- **D-008 Hotkeys panel (2026-12-15, renamed 2026-12-16).** A child with keyboard shortcuts (hotkeys) lists all of them in a **Hotkeys** panel at the **bottom left of the sidebar**, always visible on desktop. Mark's sidebar is the model. In the UI they are always called "Hotkeys", never "Shortcuts" or "Button mapping".
   - One line per shortcut: key chips (small bordered `<kbd>` boxes) on the left, a two-to-four word action on the right. Group same-action keys on one line (e.g. `W` `↑` previous).
   - The panel is the documentation: every shortcut the app handles is on it, and a new shortcut is added there in the same change. Only show keys that work on the current screen, or mark which screen they belong to.
   - It folds with the sidebar (a key for that is welcome, e.g. `M`). Mobile: hide it; list swipes/gestures instead if the app has them.
   - Movement keys: **WASD works the same as the arrow keys** (`W`=`↑`, `A`=`←`, `S`=`↓`, `D`=`→`).
   - Shortcuts never fire while typing in an input, textarea, select or editable field, and never with Ctrl/Cmd/Alt held unless that is the shortcut.
-  - **Button mapping in Settings.** Settings has a "Button mapping" section listing every shortcut (same names as the panel) with its current key. Ammar clicks an action, presses a new key, and it saves. Example: Mark's Review "Add to Reading" set to `Z`.
+  - **Hotkeys in Settings.** Settings has a "Hotkeys" section listing every hotkey (same names as the panel) with its current key. Ammar clicks an action, presses a new key, and it saves. Example: Mark's Review "Add to Reading" set to `Z`.
     - The panel, hints on buttons (e.g. `Keep E`) and the key handler all read the same saved map, so a change shows everywhere at once.
+    - **Layout, top to bottom:** the "Hotkeys" heading; small tabs (`.pills`), one per page plus "Every page", when hotkeys differ per page; a **clickable on-screen keyboard, centred** (QWERTY rows, digits, arrows, Space, Esc/Tab/Enter/Del); the clash check; one short help line; the list for the chosen tab. No long paragraphs.
+    - The keyboard shows only the chosen tab's keys: keys in use are tinted (the action name in the tooltip), clashes red, reserved keys greyed out. Pick a line, then click a key on the keyboard (or press it) to set it, with the same clash/swap/reserved rules. Clicking a key in use picks its line. Hovering a line lights its key(s) on the keyboard; the picked line's key is highlighted. Shared files: `hotkey-board.js` + `hotkey-board.css` (Aiden, Lister, Gram have them).
     - If the new key is already used on that screen, say which action has it and offer to swap or cancel. Never leave two actions on one key.
     - "Reset to defaults" button (whole map) and a reset per row. Save on the server (or the app's settings store), not only in the browser, so it works on every device.
     - Reserved, can't be mapped: `Esc`, `Tab`, `Enter`, and anything with Ctrl/Cmd/Alt.
-    - **Clash check.** Button mapping scans the whole current map (defaults and saved changes) every time it opens, and after each change, and lists any problems at the top in red with a one-click fix: two actions on the same key on the same screen, a reserved key, a key the panel shows that does nothing, or a key that works but is missing from the panel. Nothing found: a small green "No key clashes".
+    - **Clash check.** The Hotkeys section scans the whole current map (defaults and saved changes) every time it opens, and after each change, and lists any problems at the top in red with a one-click fix: two actions on the same key on the same screen, a reserved key, a key the panel shows that does nothing, or a key that works but is missing from the panel. Nothing found: a small green "No key clashes".
   - A child with no keyboard shortcuts: n/a. Don't add shortcuts just for the panel.
 - **D-009 One look: "Aiden Classic" (2026-12-15).** Every child with a web UI looks like classic Bootstrap 3, from one shared stylesheet, `aiden-bootstrap.css`.
   - The master is in `AI Applications Suite\`; `sync.ps1` puts a copy in your `Advisor\`. Copy it **unchanged** into your own web folder (e.g. `web/css/aiden-bootstrap.css`) and load it first; your own `<child>.css` loads after it. When the Advisor copy changes, copy it again.
@@ -37,10 +39,10 @@ One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who 
   - Need something the file lacks? Ask grandpa to add it to the master; never edit your copy.
   - Finley (Streamlit): the same tokens live in `.streamlit/config.toml`; that counts. Sunny: the Kindle paper keeps its own look; `/config` follows this rule. Walt: n/a.
 - **D-010 App shell: dark sidebar, icons when folded, tab bar on phones (2026-12-15).** Mark's sidebar is the model; copy its markup and layout CSS.
-  - Desktop: a dark left sidebar, about 200-220px. Top: brand (square accent logo with a letter or icon, name, short tagline). Then the page links: icon + label, the current one `#080808` with a **3px accent border on the left**. Bottom, in this order: Shortcuts panel (D-008), fold button, version (D-011).
+  - Desktop: a dark left sidebar, about 200-220px. Top: brand (square accent logo with a letter or icon, name, short tagline). Then the page links: icon + label, the current one `#080808` with a **3px accent border on the left**. Bottom, in this order: Hotkeys panel (D-008), fold button, version (D-011).
   - The content area scrolls on its own (D-001); the sidebar stays put.
   - **Fold to icons** (~52px wide): a fold button plus a key (`M` in Mark), remembered on the device.
-  - **Phone = `max-width: 760px`.** The sidebar becomes a fixed **bottom tab bar**: icon over a short label, the current tab with a 3px accent border on top, brand / shortcuts / fold hidden, `env(safe-area-inset-bottom)` padding. More than 5 pages: the rest go under a "More" tab (Aiden). The page itself scrolls, content has bottom padding so the bar never covers it, toasts sit above the bar, inputs use 16px text so iPhones don't zoom.
+  - **Phone = `max-width: 760px`.** The sidebar becomes a fixed **bottom tab bar**: icon over a short label, the current tab with a 3px accent border on top, brand / hotkeys / fold hidden, `env(safe-area-inset-bottom)` padding. More than 5 pages: the rest go under a "More" tab (Aiden). The page itself scrolls, content has bottom padding so the bar never covers it, toasts sit above the bar, inputs use 16px text so iPhones don't zoom.
   - No top navbars for page navigation. A thin top strip inside the content for page actions (Aiden's quick add) is fine.
 - **D-011 Standard pieces (2026-12-15).** Use the classes in `aiden-bootstrap.css` before writing your own.
   - Page head: `.page-head` with the `h1` and the page's buttons on the right.
