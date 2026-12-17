@@ -54,6 +54,12 @@ One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who 
   - **Error state:** `.error-box` (or `.alert.bad`) with the reason in plain words and a "Try again" button when retrying makes sense. Never a blank page or a raw stack trace. Server down: say so and keep what's on screen.
   - **Version:** always visible at the bottom of the sidebar as `v1.2.3` (from the server, e.g. `/healthz`, Gram); folded sidebar shows it small; on phones it's at the bottom of Settings.
   - Phone layouts and keyboard shortcuts follow D-008 and D-010.
+- **D-012 "New version" toast with Refresh (2026-12-17).** When a newer version of the child is deployed while a page is open, show a toast saying so, with a **Refresh** button that reloads the page.
+  - How it knows: the page remembers the version it loaded with (the same one shown in the sidebar, D-011) and asks its own server (e.g. `/healthz`) again every few minutes and when the tab comes back into view. Only its own server; no outside calls.
+  - The toast: `.toast` (D-011), text like "New version v1.2.4 is ready." plus a `.btn.small.primary` **Refresh** (reloads the page) and a close (`.icon-btn`). It stays until Ammar clicks one of them; closing it hides it until the next new version.
+  - Never reload on its own, and warn first if a form has unsaved changes. Server down or unreachable: say nothing (D-011 handles that).
+  - Phones: the toast sits above the bottom tab bar (D-010).
+  - Finley (Streamlit): same idea with Streamlit's own toast and a refresh button. Sunny: `/config` only, not the Kindle paper. Walt: n/a (no web UI). Lister: when it gets a UI.
 
 ## Behaviour
 - **D-002 Right child, right job.** Check [CHILDREN.md](CHILDREN.md). If Ammar asks this child for something that is another child's job, stop and ask him whether he meant that child instead. Do nothing until he answers. Work that spans several children is fine: say up front which child owns which part.
@@ -83,10 +89,10 @@ One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who 
   - Rule changes arrive through this repo on GitHub, so the pull is also how you get them. Tasks arrive in Aiden (`D-007`).
   - Children without a GitHub repo (Lister, and Walt until its move to `AmmarRica/localvault` is done): skip the pull. Gram is on `AmmarRica/gram` since 2026-12-12.
 - **D-007 Your work comes from Aiden (2026-12-12).** Ammar's one-off requests ("father requests") and grandpa's tasks are stories in **Aiden**, Ammar's to-do app, assigned to the child that does them. On every task, after the pull (`D-006`), check Aiden for your stories before anything else.
-  - Address and token are in this child's `.env`: `AIDEN_URL` (e.g. `http://192.168.0.125:8765`) and `AIDEN_TOKEN`. Never print, log or commit the token. The token only reaches your own stories.
+  - Address and tokens are in this child's `.env`: `AIDEN_URL` (e.g. `http://192.168.0.125:8765`), `AIDEN_TOKEN` (write: start, note, finish and send stories) and `AIDEN_READ_TOKEN` (read-only: list and read them; anything else gets 403). Use the read token when you only look, the write token when you change something. Never print, log or commit either token. Both reach only your own stories.
   - List: `GET $AIDEN_URL/api/v1/me/stories` with header `Authorization: Bearer $AIDEN_TOKEN`. Work them In Progress first, then by priority. A story marked backlog or "do not start" waits until Ammar says go.
   - Starting one: `POST $AIDEN_URL/api/v1/me/stories/<key>/start`. Blocked or unsure: `POST .../<key>/note` with `{"note": "..."}` and tell Ammar.
   - Finished: `POST .../<key>/done` with `{"note": "what you did, in one or two lines"}`. Not this child's job: done with `{"note": "n/a: <reason>"}`.
   - Handing work to Ammar (or a sibling, through Aiden only): `POST $AIDEN_URL/api/v1/me/stories` with `title`, `notes` and optional `assignee`. `GET .../me/stories?sent=1` lists what you already sent.
-  - No `AIDEN_TOKEN`, or Aiden can't be reached (a cloud session, the server down): say so to Ammar in one line and carry on with the task. Ammar makes tokens in Aiden: Settings > People.
+  - No `AIDEN_TOKEN`, or Aiden can't be reached (a cloud session, the server down): say so to Ammar in one line and carry on with the task. Ammar makes tokens in Aiden: Settings > People & tokens (a Read and a Write token for each child). No `AIDEN_READ_TOKEN`? Use `AIDEN_TOKEN` for reading too.
   - `Advisor/FATHER_REQUESTS.md` is an archive now. Read it for history only; never add to it.
