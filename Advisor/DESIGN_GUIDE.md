@@ -20,6 +20,7 @@ One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who 
   - One line per shortcut: key chips (small bordered `<kbd>` boxes) on the left, a two-to-four word action on the right. Group same-action keys on one line (e.g. `W` `↑` previous).
   - The panel is the documentation: every shortcut the app handles is on it, and a new shortcut is added there in the same change. Only show keys that work on the current screen, or mark which screen they belong to.
   - It folds with the sidebar (a key for that is welcome, e.g. `M`). Mobile: hide it; list swipes/gestures instead if the app has them.
+  - The sidebar Hotkeys panel is a collapsible accordion (header with chevron, folds down); it remembers open/closed per app. Shared file: `hk-accordion.js` (Aiden, Lister, Gram, Mark).
   - Movement keys: **WASD works the same as the arrow keys** (`W`=`↑`, `A`=`←`, `S`=`↓`, `D`=`→`).
   - Shortcuts never fire while typing in an input, textarea, select or editable field, and never with Ctrl/Cmd/Alt held unless that is the shortcut.
   - **Hotkeys in Settings.** Settings has a "Hotkeys" section listing every hotkey (same names as the panel) with its current key. Ammar clicks an action, presses a new key, and it saves. Example: Mark's Review "Add to Reading" set to `Z`.
