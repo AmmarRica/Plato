@@ -3,6 +3,7 @@
 Serves the pages in web/ and a small JSON API under /api/.
 Run:  python server.py     (or ./start.ps1 on Windows)
 """
+import hashlib
 import json
 import mimetypes
 import os
@@ -32,6 +33,30 @@ GEOCODER = Geocoder(STORE)
 JOBS = {}                 # import previews waiting for confirmation
 JOBS_LOCK = threading.Lock()
 mimetypes.add_type("application/javascript", ".js")
+
+
+def app_version():
+    """Version shown in the app, e.g. "v1.0.0 (3f2a9c1)": VERSION plus a fingerprint
+    of the shipped code, so every deploy with changes gets a new one (D-012)."""
+    try:
+        with open(os.path.join(ROOT, "VERSION"), encoding="utf-8") as fh:
+            base = fh.read().strip() or "1.0.0"
+    except OSError:
+        base = "1.0.0"
+    digest = hashlib.sha1()
+    paths = [os.path.join(ROOT, "server.py")]
+    for folder in ("plato", "web", "style-guide"):
+        for dirpath, dirnames, files in os.walk(os.path.join(ROOT, folder)):
+            dirnames[:] = sorted(d for d in dirnames if d != "__pycache__")
+            paths += [os.path.join(dirpath, f) for f in sorted(files) if not f.endswith(".pyc")]
+    for path in paths:
+        digest.update(os.path.relpath(path, ROOT).replace(os.sep, "/").encode("utf-8"))
+        with open(path, "rb") as fh:
+            digest.update(fh.read())
+    return f"v{base} ({digest.hexdigest()[:7]})"
+
+
+VERSION = app_version()
 mimetypes.add_type("text/css", ".css")
 
 
@@ -143,6 +168,8 @@ class Handler(BaseHTTPRequestHandler):
         read = method in ("GET", "HEAD")
         # No login: who can reach the app is set by PLATO_HOST (127.0.0.1 =
         # this computer only; 0.0.0.0 = anyone who can reach the port).
+        if read and path == "/healthz":           # health check + version for the new-version toast
+            return self.send_json({"ok": True, "version": VERSION})
         if read and path.startswith("/s/"):
             return self.shared_page(path[3:].strip("/"))
         if read and path.startswith("/style-guide/"):
@@ -266,6 +293,7 @@ def main():
     httpd.daemon_threads = True
     print("Plato the Foodie Philosopher: the unexamined meal is not worth eating.")
     print(f"  http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}/")
+    print(f"  version: {VERSION}")
     print(f"  data: {DATA_FILE}   Ask Plato: {'on' if ask.available() else 'off (no API key)'}")
     try:
         httpd.serve_forever()

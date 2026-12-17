@@ -76,6 +76,9 @@ button.tag-chip, a.tag-chip { cursor: pointer; }
   box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 .toast.error { background: #d9534f; }
 .toast.success { background: #5cb85c; }
+.toast.version-toast { display: inline-flex; align-items: center; gap: 10px; }
+.toast.version-toast .close { color: #fff; opacity: .8; text-shadow: none; font-size: 20px; }
+@media (max-width: 760px) { #toast-root { bottom: calc(20px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); } }
 
 /* ask plato */
 .ask-box { position: fixed; z-index: 1500; right: 16px; bottom: 16px; width: 340px; max-width: calc(100vw - 32px);
