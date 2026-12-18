@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var Plato = window.Plato, util = Plato.util, store = Plato.store, esc = util.esc;
-  var job = null, busy = false, timer = null;
+  var job = null, busy = false, timer = null, tab = 'upload';
   var LABEL = { 'new': 'label-success', duplicate: 'label-default', failed: 'label-warning' };
 
   function redraw() { if (Plato.app.current() === 'import') Plato.app.redraw(); }
@@ -38,12 +38,12 @@
       '<p><button class="btn btn-primary" data-act="import-commit"' + (busy || !job.rows.length ? ' disabled' : '') + '>Confirm import</button> ' +
       '<button class="btn btn-default" data-act="import-discard">Discard</button></p>' +
       '<p class="muted">Duplicates are not copied; they are only added to the list if they are not on it yet. Existing “added” dates are never changed.</p>' +
-      '<div style="max-height:420px;overflow:auto"><table class="table table-condensed"><thead><tr><th>Result</th><th>Place</th><th>List</th><th>Saved</th><th></th></tr></thead><tbody>' +
+      '<div class="fill-scroll"><table class="table table-condensed"><thead><tr><th>Result</th><th>Place</th><th>List</th><th>Saved</th><th></th></tr></thead><tbody>' +
       rows + '</tbody></table></div>';
   }
   function queueHtml() {
     var queue = store.data.places.filter(function (p) { return !util.hasPin(p); });
-    if (!queue.length) return '<p class="muted">Nothing is waiting for a pin.</p>';
+    if (!queue.length) return '<p class="empty">Nothing is waiting for a pin.</p>';
     return '<table class="table table-condensed"><tbody>' + queue.map(function (p) {
       return '<tr><td><b>' + esc(p.name) + '</b><div class="muted" style="font-size:12px">' + esc(p.address || '') + '</div></td>' +
         '<td>' + (util.safeUrl(p.google_maps_url) ? '<a href="' + esc(p.google_maps_url) + '" target="_blank" rel="noopener">Google Maps ↗</a>' : '') + '</td>' +
@@ -52,16 +52,31 @@
     }).join('') + '</tbody></table>';
   }
 
+  /* D-001: two tabs instead of one long page. */
+  function tabsHtml() {
+    var pins = store.data.places.filter(function (p) { return !util.hasPin(p); }).length;
+    var t = function (key, label) {
+      return '<li' + (tab === key ? ' class="active"' : '') + '><a href="#" data-act="import-tab" data-tab="' + key + '">' + label + '</a></li>';
+    };
+    return '<ul class="nav nav-tabs page-tabs">' + t('upload', 'Upload and preview') +
+      t('pins', 'Needs pin <span class="badge">' + pins + '</span>') + '</ul>';
+  }
+  function uploadHtml() {
+    return '<p>Go to <b>takeout.google.com</b>, export <b>Saved</b> and <b>Maps (your places)</b>, then upload the .zip, or the files inside it: ' +
+      '<code>Saved/*.csv</code> (one per list, e.g. <code>Want to go.csv</code>, <code>Favorite places.csv</code>) and <code>Maps (your places)/Saved Places.json</code>.</p>' +
+      '<form data-form="import-upload" class="form-inline" style="margin-bottom:15px"><input class="form-control" type="file" name="files" multiple accept=".csv,.json,.zip" required> ' +
+      '<button class="btn btn-primary"' + (busy ? ' disabled' : '') + '>Upload and preview</button></form>' + previewHtml();
+  }
+  function pinsHtml() {
+    return '<p class="muted">Places that could not be found automatically. Click “Place on map”, then click where the place is.</p>' +
+      '<div class="fill-scroll">' + queueHtml() + '</div>';
+  }
+
   Plato.pages['import'] = {
     title: 'Import',
     render: function () {
-      return '<div class="page container"><div class="page-head"><h2>Import from Google Takeout</h2></div>' +
-        '<p>Go to <b>takeout.google.com</b>, export <b>Saved</b> and <b>Maps (your places)</b>, then upload the .zip, or the files inside it: ' +
-        '<code>Saved/*.csv</code> (one per list, e.g. <code>Want to go.csv</code>, <code>Favorite places.csv</code>) and <code>Maps (your places)/Saved Places.json</code>.</p>' +
-        '<form data-form="import-upload" class="form-inline" style="margin-bottom:15px"><input class="form-control" type="file" name="files" multiple accept=".csv,.json,.zip" required> ' +
-        '<button class="btn btn-primary"' + (busy ? ' disabled' : '') + '>Upload and preview</button></form>' +
-        previewHtml() + '<h3>Needs pin</h3><p class="muted">Places that could not be found automatically. Click “Place on map”, then click where the place is.</p>' +
-        queueHtml() + '</div>';
+      return '<div class="page fill-page"><div class="page-head"><h2>Import from Google Takeout</h2></div>' + tabsHtml() +
+        '<div class="tab-body">' + (tab === 'pins' ? pinsHtml() : uploadHtml()) + '</div></div>';
     },
     mount: poll,
     unmount: function () { clearTimeout(timer); }
@@ -80,6 +95,7 @@
 
   Object.assign(Plato.actions, {
     'import-discard': function () { job = null; redraw(); },
+    'import-tab': function (el) { tab = el.dataset.tab; redraw(); },
     'import-commit': function () {
       if (!job || busy) return;
       busy = true; redraw();

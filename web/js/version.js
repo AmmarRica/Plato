@@ -35,7 +35,13 @@
   function check() {
     fetchVersion().then(function (v) {
       if (!v) return;                                  // server down: D-011 handles that
-      if (!loaded) { loaded = v; return; }
+      if (!loaded) {
+        loaded = v;
+        var side = document.getElementById('side-version');      // D-011: version at the bottom of the sidebar
+        if (side) side.textContent = v.split(' ')[0];
+        if (side) side.title = v;
+        return;
+      }
       if (v !== loaded && v !== dismissed) show(v);
       else if (v === loaded) hide();
     });

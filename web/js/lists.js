@@ -22,10 +22,10 @@
   }
   function indexHtml() {
     var lists = store.data.lists;
-    return '<div class="page container"><div class="page-head"><h2>Lists</h2>' +
+    return '<div class="page"><div class="page-head"><h2>Lists</h2>' +
       '<button class="btn btn-success" data-act="list-new">+ New list</button></div>' +
       (lists.length ? '<div class="list-cards">' + lists.map(cardHtml).join('') + '</div>'
-        : '<p class="muted">No lists yet. Create one, then add places to it from the map.</p>') + '</div>';
+        : '<p class="empty">No lists yet. Create one, then add places to it from the map.</p>') + '</div>';
   }
   function detailHtml(l) {
     var rows = db.itemsOfList(l.id).map(function (item) {
@@ -40,16 +40,19 @@
         '<button class="btn btn-default btn-xs" data-act="place-edit" data-id="' + p.id + '">Edit</button> ' +
         '<button class="btn btn-default btn-xs" data-act="item-remove" data-id="' + p.id + '" data-list="' + l.id + '">Remove</button></td></tr>';
     }).join('');
-    return '<div class="page container"><div class="page-head"><h2><span class="swatch" style="background:' + util.color(l.color) + '"></span>' +
+    /* D-001: one screen on desktop. Places on the left (scrolls on its own), map on the right. */
+    return '<div class="page split-page"><div class="page-head"><h2><span class="swatch" style="background:' + util.color(l.color) + '"></span>' +
       esc(l.name) + (l.is_shared ? ' <span class="label label-success">shared</span>' : '') + '</h2>' +
       '<a class="btn btn-default" href="#/lists">← All lists</a>' +
       '<button class="btn btn-default" data-act="list-on-map" data-id="' + l.id + '">Open on main map</button>' +
       '<button class="btn btn-default" data-act="list-edit" data-id="' + l.id + '">Edit</button>' +
       '<button class="btn btn-primary" data-act="list-share" data-id="' + l.id + '">Share</button>' +
       (l.is_shared ? '<button class="btn btn-default" data-act="list-unshare" data-id="' + l.id + '">Stop sharing</button>' : '') + '</div>' +
-      (l.description ? '<p>' + esc(l.description) + '</p>' : '') + '<div id="mini-map"></div>' +
+      (l.description ? '<p>' + esc(l.description) + '</p>' : '') +
+      '<div class="split-body"><div class="split-list">' +
       (rows ? '<table class="table"><thead><tr><th>Place</th><th></th><th>Added</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>'
-        : '<p class="muted">No places on this list yet. Open a place on the map and choose “Add to list”.</p>') + '</div>';
+        : '<p class="empty">No places on this list yet. Open a place on the map and choose “Add to list”.</p>') +
+      '</div><div id="mini-map"></div></div></div>';
   }
   function openForm(l) {
     l = l || { color: util.PALETTE[store.data.lists.length % util.PALETTE.length] };

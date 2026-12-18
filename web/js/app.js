@@ -22,8 +22,8 @@
     if (page.mount) page.mount(r.args);
     view.scrollTop = scroll;
     document.title = (page.title ? page.title + ' · ' : '') + 'Plato the Foodie Philosopher';
-    Array.prototype.forEach.call(document.querySelectorAll('#nav-links li'), function (li) {
-      li.classList.toggle('active', li.dataset.page === r.name);
+    Array.prototype.forEach.call(document.querySelectorAll('#nav-links a[data-page]'), function (a) {
+      a.classList.toggle('active', a.dataset.page === r.name);
     });
   }
 
@@ -71,6 +71,15 @@
     document.getElementById('toast-root').appendChild(el);
     setTimeout(function () { el.remove(); }, kind === 'error' ? 6000 : 2800);
   };
+
+  /* Sidebar fold (D-010), remembered on this device. */
+  function setFold(on) {
+    document.body.classList.toggle('side-folded', on);
+    try { localStorage.setItem('plato.sideFolded', on ? '1' : ''); } catch (e) { /* private mode */ }
+    window.dispatchEvent(new Event('resize'));          // maps re-measure
+  }
+  try { setFold(localStorage.getItem('plato.sideFolded') === '1'); } catch (e) { /* ignore */ }
+  Plato.actions['side-fold'] = function () { setFold(!document.body.classList.contains('side-folded')); };
 
   Plato.app = {
     onClick: onClick,

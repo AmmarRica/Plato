@@ -19,15 +19,16 @@
     render: function () {
       var rows = store.data.tags.map(function (t) {
         var n = db.tagCount(t.name), name = esc(t.name);
-        return '<tr><td style="font-size:20px;width:50px">' + esc(t.icon || '') + '</td><td>' + Plato.places.chip(t.name) + '</td>' +
-          '<td>' + n + (n === 1 ? ' place' : ' places') + '</td><td class="text-right">' +
+        return '<div class="tag-row"><span class="tag-icon">' + esc(t.icon || '') + '</span><span class="tag-name">' + Plato.places.chip(t.name) +
+          ' <span class="muted">' + n + (n === 1 ? ' place' : ' places') + '</span></span><span class="tag-btns">' +
           '<button class="btn btn-default btn-xs" data-act="tag-edit" data-tag="' + name + '">Edit</button> ' +
           '<button class="btn btn-default btn-xs" data-act="tag-merge" data-tag="' + name + '">Merge into…</button> ' +
-          '<button class="btn btn-default btn-xs" data-act="tag-delete" data-tag="' + name + '">Delete</button></td></tr>';
+          '<button class="btn btn-default btn-xs" data-act="tag-delete" data-tag="' + name + '">Delete</button></span></div>';
       }).join('');
-      return '<div class="page container"><div class="page-head"><h2>Tags</h2><button class="btn btn-success" data-act="tag-new">+ New tag</button></div>' +
-        (rows ? '<table class="table table-hover"><thead><tr><th></th><th>Tag</th><th>Used by</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>'
-          : '<p class="muted">No tags yet. They are created the first time you type one on a place.</p>') + '</div>';
+      return '<div class="page"><div class="page-head"><h2>Tags</h2><button class="btn btn-success" data-act="tag-new">+ New tag</button></div>' +
+        /* D-001: tag rows flow into side-by-side columns so a long tag list still fits one screen */
+        (rows ? '<div class="tag-cols">' + rows + '</div>'
+          : '<p class="empty">No tags yet. They are created the first time you type one on a place.</p>') + '</div>';
     }
   };
 

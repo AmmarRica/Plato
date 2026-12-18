@@ -31,9 +31,11 @@
     map.createPane('offline-labels').style.zIndex = 150;
     map.getPane('offline').style.pointerEvents = 'none';
     map.getPane('offline-labels').style.pointerEvents = 'none';
-    var renderer = L.canvas({ pane: 'offline' }), b = data.bbox;
-    // water only inside the covered area; beyond it the plain grey means "no offline data"
-    L.rectangle([[b[1], b[0]], [b[3], b[2]]], { renderer: renderer, interactive: false, stroke: false, fillColor: '#aad3df', fillOpacity: 1 }).addTo(map);
+    var renderer = L.canvas({ pane: 'offline' });
+    // water only inside the covered areas; beyond them the plain grey means "no offline data"
+    (data.regions || [data.bbox]).forEach(function (b) {
+      L.rectangle([[b[1], b[0]], [b[3], b[2]]], { renderer: renderer, interactive: false, stroke: false, fillColor: '#aad3df', fillOpacity: 1 }).addTo(map);
+    });
     var add = function (name, style) {
       L.geoJSON({ type: 'FeatureCollection', features: data.layers[name] || [] },
         { renderer: renderer, interactive: false, style: style }).addTo(map);

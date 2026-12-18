@@ -4,3 +4,4 @@ exports/*.html
 .env
 __pycache__/
 *.pyc
+deploy/portainer.env
