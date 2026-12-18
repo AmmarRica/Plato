@@ -42,6 +42,7 @@ Home location and default zoom: the ⚙ button (defaults to Uptown Charlotte).
 | **Import** | Two tabs: Google Takeout upload, preview and confirm; and the "Needs pin" queue. |
 
 On desktop every screen fits one window (design rule D-001): long parts scroll inside their own pane.
+Pages are in a dark sidebar that folds to icons (D-010); on phones it becomes a bottom tab bar (Import stays on desktop).
 
 ## Import Google Takeout
 

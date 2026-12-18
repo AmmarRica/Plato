@@ -11,25 +11,23 @@
   <link rel="stylesheet" href="/css/plato.css">
 </head>
 <body>
-  <nav class="navbar navbar-default navbar-static-top plato-nav">
-    <div class="container-fluid">
-      <div class="navbar-header">
-        <a class="navbar-brand" href="#/map" title="The unexamined meal is not worth eating">🏛️ Plato <small>the Foodie Philosopher</small></a>
-      </div>
-      <ul class="nav navbar-nav" id="nav-links">
-        <li data-page="map"><a href="#/map">Map</a></li>
-        <li data-page="lists"><a href="#/lists">Lists</a></li>
-        <li data-page="tags"><a href="#/tags">Tags</a></li>
-        <li data-page="timeline"><a href="#/timeline">Timeline</a></li>
-        <li data-page="import"><a href="#/import">Import</a></li>
-      </ul>
-      <div class="navbar-right plato-nav-right">
-        <span class="label label-warning hidden" id="offline-badge" title="Server unreachable: changes are kept in this browser">browser storage</span>
-        <button class="btn btn-default btn-sm navbar-btn hidden" id="ask-button" data-act="ask-toggle">💬 Ask Plato</button>
-        <button class="btn btn-default btn-sm navbar-btn" data-act="settings-open" title="Settings">⚙</button>
-      </div>
-    </div>
-  </nav>
+  <!-- App shell (D-010): dark sidebar on desktop, bottom tab bar on phones -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#/map" title="The unexamined meal is not worth eating"><span class="logo">P</span><span class="brand-text"><b>Plato</b><small>the Foodie Philosopher</small></span></a>
+    <nav id="nav-links">
+      <a data-page="map" href="#/map" title="All places on the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Map</span></a>
+      <a data-page="lists" href="#/lists" title="Your lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Lists</span></a>
+      <a data-page="tags" href="#/tags" title="Tag names, colours, emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Tags</span></a>
+      <a data-page="timeline" href="#/timeline" title="Every list addition by date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timeline</span></a>
+      <a data-page="import" href="#/import" title="Google Takeout import and Needs pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>Import</span></a>
+      <a href="#" class="ask-link hidden" id="ask-button" data-act="ask-toggle" title="Ask Plato about your places"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask Plato</span></a>
+      <a href="#" data-act="settings-open" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="side-spacer"></div>
+    <span class="side-badge hidden" id="offline-badge" title="Server unreachable: changes are kept in this browser">browser storage</span>
+    <button type="button" class="fold" data-act="side-fold" title="Fold the menu" aria-label="Fold the menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="version" id="side-version"></div>
+  </aside>
   <main id="view"></main>
   <div id="ask-root"></div>
   <div id="modal-root"></div>
