@@ -36,10 +36,12 @@ Home location and default zoom: the ⚙ button (defaults to Uptown Charlotte).
 | Screen | What it does |
 |---|---|
 | **Map** | Clustered markers, colored by the selected list (or first tag for "All places"). Filters: search, list, tags (all selected tags must match), status, price, added in the last N days. "+ Add place": search by name/address or click the map. |
-| **Lists** | Cards with place count and last-added date; create, edit, delete, reorder (↑ ↓). Detail page: places newest first, small map, per-list notes. |
+| **Lists** | Cards with place count and last-added date; create, edit, delete, reorder (↑ ↓). Detail page: places newest first on the left, the list's map on the right, per-list notes. |
 | **Tags** | Name, color, emoji; merge; usage counts. Tags are lowercase and created on first use. |
 | **Timeline** | Every list addition by date, under month headers. |
-| **Import** | Google Takeout upload, preview, confirm, and the "Needs pin" queue. |
+| **Import** | Two tabs: Google Takeout upload, preview and confirm; and the "Needs pin" queue. |
+
+On desktop every screen fits one window (design rule D-001): long parts scroll inside their own pane.
 
 ## Import Google Takeout
 
@@ -107,6 +109,29 @@ and don't forward port 8765 from your router.
 
 Without Portainer: `docker compose up -d --build`.
 
+## Want to try → Aiden (optional)
+
+Every place with the status *Want to try* is sent to Aiden as a story for Ammar ("Try <name>", with
+address, map link, price, tags, lists, must-order and notes). Plato uses only Aiden's story API with
+its own token (design rule D-004), never edits or deletes in Aiden, and sends each place once.
+
+| Setting | Purpose |
+|---|---|
+| `AIDEN_URL` | e.g. `http://192.168.0.125:8765` |
+| `AIDEN_TOKEN` | Plato's **write** token (Aiden > Settings > People) |
+| `AIDEN_SYNC_MINUTES` | How often to check, default 15; `0` = only **Settings → Send now** |
+
+Running in Portainer: run `deploy\stack-env.ps1` once; it copies `AIDEN_URL` and `AIDEN_TOKEN` from
+`.env` into the `plato` stack. Aiden down or no settings: Plato skips quietly and tries again later.
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests -t .
+```
+
+Standard library only; they use temp files and a fake Aiden, never the network.
+
 ## Ask Plato (optional)
 
 Put `ANTHROPIC_API_KEY=...` in `.env` and restart. A chat button appears that answers from your saved
@@ -116,7 +141,7 @@ places only (public fields; private notes are not sent). Without a key the butto
 
 When OpenStreetMap tiles cannot load, a bundled fallback map shows instead: coastline, rivers, state
 lines, main roads, towns and Philadelphia neighborhood outlines with names (zoom 13+). It covers
-roughly Baltimore to New York. It is an outline map, not street level. Online, the normal tiles cover it.
+the Charlotte area (Hickory to Rock Hill, Lake Norman to Monroe) and Baltimore to New York. It is an outline map, not street level. Online, the normal tiles cover it.
 
 | File | Purpose |
 |---|---|
@@ -144,12 +169,14 @@ Sources: Natural Earth (public domain) and the Philadelphia neighborhoods file f
 | `POST /api/share/<list_id>` | Marks the list shared, writes the export, returns path and URL |
 | `GET /s/<slug>` | Read-only shared page |
 | `GET /api/config`, `POST /api/ask {question, history}` | Ask Plato availability and chat |
+| `GET /api/aiden`, `POST /api/aiden/sync` | Aiden status (sent / waiting / last error) and "Send now" |
 
 ## Layout
 
 ```
 start.ps1  server.py  requirements.txt
-plato/        env.py  store.py  geocode.py  takeout.py  share.py  ask.py
+plato/        env.py  store.py  geocode.py  takeout.py  share.py  ask.py  aiden.py
+tests/        unittest suite
 data/         plato.json (gitignored)
 exports/      shared HTML files
 style-guide/  plato-bootstrap.css

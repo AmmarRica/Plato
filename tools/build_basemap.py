@@ -7,9 +7,11 @@ Inputs (download into one folder first):
     ne_10m_land, ne_10m_lakes, ne_10m_rivers_lake_centerlines, ne_10m_rivers_north_america,
     ne_10m_roads, ne_10m_admin_1_states_provinces_lines, ne_10m_urban_areas,
     ne_10m_populated_places_simple   (saved as <name>.json)
-  optional neighborhoods.geojson: polygons with a name property, for street-level context
+  optional neighborhoods.geojson: polygons with a name property, for street-level context.
+  Without it, the neighborhoods already in basemap.json are kept.
 
-Usage: python tools/build_basemap.py <input-folder> [west south east north]
+Usage: python tools/build_basemap.py <input-folder> [west south east north ...]
+  Each group of four numbers is one covered area. No numbers = REGIONS below.
 """
 import json
 import os
@@ -17,10 +19,22 @@ import sys
 
 from shapely.geometry import box, mapping, shape
 
+from shapely.ops import unary_union
+
+# Covered areas (west, south, east, north): Charlotte metro, and Baltimore to New York.
+REGIONS = [[-81.75, 34.6, -80.0, 35.85], [-77.2, 38.7, -73.6, 41.2]]
 src = sys.argv[1]
-bbox = [float(v) for v in sys.argv[2:6]] or [-77.2, 38.7, -73.6, 41.2]
-region = box(*bbox)
+nums = [float(v) for v in sys.argv[2:]]
+if len(nums) % 4:
+    sys.exit("give the areas as groups of four numbers: west south east north")
+regions = [nums[i:i + 4] for i in range(0, len(nums), 4)] or REGIONS
+region = unary_union([box(*b) for b in regions])
 OUT = os.path.join(os.path.dirname(__file__), "..", "web", "vendor", "basemap", "basemap.json")
+try:
+    with open(OUT, encoding="utf-8") as fh:
+        OLD = json.load(fh)
+except (OSError, ValueError):
+    OLD = {}
 
 
 def load(name):
@@ -69,6 +83,9 @@ def centroid_points(features):
 
 name_of = lambda p: {"name": p.get("LISTNAME") or p.get("MAPNAME") or p.get("name") or p.get("NAME") or ""}
 hoods = clip("neighborhoods.geojson", simplify=0.00008, digits=5, props=name_of)
+old_hoods = (OLD.get("layers") or {}).get("hoods") or []
+if not hoods and old_hoods:                       # keep the neighborhoods already built
+    hoods = old_hoods
 layers = {
     "land": clip("ne_10m_land.json"),
     "urban": clip("ne_10m_urban_areas.json", simplify=0.002),
@@ -83,7 +100,9 @@ places = [{"name": f["properties"].get("name"), "lat": round(f["geometry"]["coor
            "lng": round(f["geometry"]["coordinates"][0], 4), "big": (f["properties"].get("pop_max") or 0) > 400000}
           for f in load("ne_10m_populated_places_simple.json")
           if region.contains(shape(f["geometry"]))]
-doc = {"bbox": bbox, "layers": layers, "places": places, "hood_labels": centroid_points(hoods),
+bounds = [min(b[0] for b in regions), min(b[1] for b in regions),
+          max(b[2] for b in regions), max(b[3] for b in regions)]
+doc = {"bbox": bounds, "regions": regions, "layers": layers, "places": places, "hood_labels": centroid_points(hoods),
        "sources": "Natural Earth (public domain); Philadelphia neighborhoods via OpenDataPhilly"}
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as fh:

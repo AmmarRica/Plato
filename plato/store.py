@@ -36,7 +36,7 @@ def norm_tag(name):
 
 def empty_doc():
     return {"version": 1, "places": [], "lists": [], "list_items": [], "tags": [],
-            "geocode_cache": {}, "settings": dict(DEFAULT_SETTINGS)}
+            "geocode_cache": {}, "aiden_sent": {}, "settings": dict(DEFAULT_SETTINGS)}
 
 
 def normalize(doc):
@@ -134,13 +134,14 @@ class Store:
             return copy.deepcopy(self.doc)
 
     def replace(self, doc):
-        """Swap in a whole document from the browser. The geocode cache is
-        owned by the server, so the stored one is kept."""
+        """Swap in a whole document from the browser. The geocode cache and the
+        list of places sent to Aiden are owned by the server, so the stored ones are kept."""
         if not isinstance(doc, dict) or not isinstance(doc.get("places"), list):
             raise ValueError("document must be an object with a places array")
         with self.lock:
             doc = normalize(copy.deepcopy(doc))
             doc["geocode_cache"] = self.doc.get("geocode_cache", {})
+            doc["aiden_sent"] = self.doc.get("aiden_sent", {})
             doc["version"] = 1
             self.doc = doc
             self.save()

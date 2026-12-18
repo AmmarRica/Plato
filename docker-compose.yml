@@ -12,6 +12,8 @@ services:
       PLATO_HOST: 0.0.0.0
       PLATO_PORT: "8765"
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AIDEN_URL: ${AIDEN_URL:-}
+      AIDEN_TOKEN: ${AIDEN_TOKEN:-}
     volumes:
       - plato-data:/app/data
       - plato-exports:/app/exports

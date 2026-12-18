@@ -108,3 +108,30 @@ button.tag-chip, a.tag-chip { cursor: pointer; }
 .offline-label { text-align: center; white-space: nowrap; font-size: 11px; color: #7a6a58; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .offline-label.city { color: #444; font-size: 12px; }
 .offline-label.city.big { font-size: 14px; font-weight: bold; }
+
+/* D-001: one desktop screen. Long pages split into panes, tabs or side-by-side columns. */
+.fill-page, .split-page { height: 100%; display: flex; flex-direction: column; padding-bottom: 15px; }
+.split-body { flex: 1; min-height: 0; display: flex; gap: 15px; }
+.split-list { flex: 0 0 55%; overflow-y: auto; min-width: 0; }
+.split-page #mini-map { flex: 1; height: auto; margin: 0; min-width: 0; }
+.page-tabs { margin-bottom: 12px; flex: none; }
+.tab-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.fill-scroll { flex: 1; min-height: 0; overflow: auto; }
+.timeline-cols { columns: 340px; column-gap: 24px; }
+.timeline-block { break-inside: avoid; margin-bottom: 14px; }
+.timeline-block .timeline-month { margin-top: 0; }
+.tag-cols { columns: 420px; column-gap: 24px; }
+.tag-row { break-inside: avoid; display: flex; align-items: center; gap: 8px; padding: 5px 4px; border-bottom: 1px solid #eee; }
+.tag-row:hover { background: #fafafa; }
+.tag-icon { font-size: 18px; width: 26px; text-align: center; }
+.tag-name { flex: 1; min-width: 0; }
+.tag-btns { white-space: nowrap; }
+.empty { border: 1px dashed #ccc; border-radius: 4px; padding: 14px; color: #6f6f6f; text-align: center; background: #fff; }
+.aiden-box { border-top: 1px solid #eee; margin-top: 10px; padding-top: 10px; }
+@media (max-width: 760px) {
+  .fill-page, .split-page { height: auto; }
+  .split-body { flex-direction: column; }
+  .split-list { flex: none; overflow: visible; }
+  .split-page #mini-map { flex: none; height: 300px; }
+  .fill-scroll { overflow: visible; }
+}

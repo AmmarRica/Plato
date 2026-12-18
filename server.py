@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
-from plato import ask, env, share, takeout              # noqa: E402
+from plato import aiden, ask, env, share, takeout             # noqa: E402
 from plato.geocode import GeocodeError, Geocoder        # noqa: E402
 from plato.store import Store, new_id, now_iso          # noqa: E402
 
@@ -211,6 +211,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.share_list(name[6:])
         if name == "ask" and method == "POST":
             return self.ask_plato()
+        if name == "aiden" and method == "GET":
+            return self.send_json(aiden.status(STORE.snapshot()))
+        if name == "aiden/sync" and method == "POST":
+            result = aiden.sync(STORE)
+            return self.send_json(dict(aiden.status(STORE.snapshot()), result=result))
         raise ApiError(404, f"no such endpoint: {method} /api/{name}")
 
     def geocode(self):
@@ -295,6 +300,8 @@ def main():
     print(f"  http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}/")
     print(f"  version: {VERSION}")
     print(f"  data: {DATA_FILE}   Ask Plato: {'on' if ask.available() else 'off (no API key)'}")
+    print(f"  Aiden: {'sends Want to try places' if aiden.configured() else 'off (no AIDEN_URL / AIDEN_TOKEN)'}")
+    aiden.start_background(STORE)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

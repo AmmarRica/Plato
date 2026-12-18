@@ -207,9 +207,11 @@
       Plato.modal.open({ title: 'Settings', body: '<form data-form="settings">' + input('Home latitude', 'home_lat', s.home_lat) +
         input('Home longitude', 'home_lng', s.home_lng) + input('Default zoom (1 to 19)', 'default_zoom', s.default_zoom) +
         '<p class="muted">Home is where the map opens and what place searches prefer. Times are shown in America/New_York.</p>' +
+        Plato.aiden.box() +
         (Plato.version && Plato.version.current() ? '<p class="muted small">Plato ' + esc(Plato.version.current()) + '</p>' : '') +
         '<div class="text-right">' + (state.view ? '<button type="button" class="btn btn-default pull-left" data-act="settings-use-view">Use current map view</button>' : '') +
         '<button type="button" class="btn btn-default" data-act="modal-close">Cancel</button> <button class="btn btn-primary">Save</button></div></form>' });
+      Plato.aiden.load();
     },
     'settings-use-view': function (el) {
       var f = el.form, v = state.view; if (!v) return;
