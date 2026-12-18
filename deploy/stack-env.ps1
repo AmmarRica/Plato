@@ -36,7 +36,8 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
 $jwt = (Invoke-RestMethod "$portainer/auth" -Method Post -ContentType 'application/json' -Body (@{ username = $cred.username; password = $cred.password } | ConvertTo-Json)).jwt
 $headers = @{ Authorization = "Bearer $jwt" }
 
-$stack = @(Invoke-RestMethod "$portainer/stacks" -Headers $headers) | Where-Object { $_.Name -eq $stackName } | Select-Object -First 1
+# ForEach-Object unrolls the JSON array (Invoke-RestMethod hands it over as one object)
+$stack = Invoke-RestMethod "$portainer/stacks" -Headers $headers | ForEach-Object { $_ } | Where-Object { $_.Name -eq $stackName } | Select-Object -First 1
 if (-not $stack) { throw "Portainer has no stack named '$stackName'. Run .\deploy\deploy.ps1 first." }
 
 $envList = @(@($stack.Env) | Where-Object { $_ -and $_.name -notin 'AIDEN_URL', 'AIDEN_TOKEN' } | ForEach-Object { @{ name = $_.name; value = $_.value } })
