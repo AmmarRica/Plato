@@ -4,7 +4,7 @@ import unittest
 import zipfile
 
 from plato import takeout
-from plato.store import empty_doc
+from plato.store import TZ, empty_doc
 
 CSV = b'Title,Note,URL,Tags,Comment\n"Haberdish","Fried chicken","https://www.google.com/maps/place/Haberdish/@35.2,-80.8,17z/data=!3d35.2463!4d-80.8064",,\n'
 GEO = json.dumps({"type": "FeatureCollection", "features": [{
@@ -20,6 +20,7 @@ class TakeoutTest(unittest.TestCase):
         self.assertAlmostEqual(info["lat"], 35.2423)
         self.assertEqual(takeout.parse_url("http://maps.google.com/?cid=42")["cid"], "42")
 
+    @unittest.skipIf(getattr(TZ, "key", "") != "America/New_York", "tzdata not installed (start.ps1 installs it)")
     def test_parse_date_to_new_york(self):
         self.assertTrue(takeout.parse_date("2026-03-01T15:00:00Z").startswith("2026-03-01T10:00:00-05:00"))
         self.assertIsNone(takeout.parse_date("not a date"))
