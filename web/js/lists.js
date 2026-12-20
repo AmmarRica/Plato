@@ -50,7 +50,7 @@
       (l.is_shared ? '<button class="btn btn-default" data-act="list-unshare" data-id="' + l.id + '">Stop sharing</button>' : '') + '</div>' +
       (l.description ? '<p>' + esc(l.description) + '</p>' : '') +
       '<div class="split-body"><div class="split-list">' +
-      (rows ? '<table class="table"><thead><tr><th>Place</th><th></th><th>Added</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>'
+      (rows ? '<table class="table list-items"><thead><tr><th>Place</th><th></th><th>Added</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>'
         : '<p class="empty">No places on this list yet. Open a place on the map and choose “Add to list”.</p>') +
       '</div><div id="mini-map"></div></div></div>';
   }

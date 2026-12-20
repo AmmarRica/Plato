@@ -168,3 +168,18 @@ button.tag-chip, a.tag-chip { cursor: pointer; }
   .fill-scroll { overflow: visible; }
 }
 @media (max-width: 760px) { .ask-box { bottom: calc(72px + env(safe-area-inset-bottom)); } }
+
+/* Map popups: Leaflet sizes its text in rem, which Bootstrap 3 makes 7.5px; keep it readable */
+.leaflet-container { font-size: 13px; }
+
+/* Phones: each place in a list is a small card (name and tags, then price and date, then the buttons) */
+@media (max-width: 760px) {
+  .list-items thead { display: none; }
+  .list-items, .list-items tbody, .list-items tr, .list-items td { display: block; }
+  .list-items tr { padding: 10px 0; border-bottom: 1px solid #ddd; }
+  .list-items > tbody > tr > td { border: 0; padding: 2px 0; }
+  .list-items > tbody > tr > td:nth-child(2), .list-items > tbody > tr > td:nth-child(3) { display: inline-block; margin-right: 12px; color: #777; }
+  .list-items > tbody > tr > td.text-right { text-align: left; padding-top: 6px; }
+  .list-items .btn-xs { padding: 5px 12px; font-size: 14px; }
+}
+.leaflet-control-attribution { font-size: 11px; }
