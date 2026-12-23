@@ -98,3 +98,7 @@ One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who 
   - Handing work to Ammar (or a sibling, through Aiden only): `POST $AIDEN_URL/api/v1/me/stories` with `title`, `notes` and optional `assignee`. `GET .../me/stories?sent=1` lists what you already sent.
   - No `AIDEN_TOKEN`, or Aiden can't be reached (a cloud session, the server down): say so to Ammar in one line and carry on with the task. Ammar makes tokens in Aiden: Settings > People & tokens (a Read and a Write token for each child). No `AIDEN_READ_TOKEN`? Use `AIDEN_TOKEN` for reading too.
   - `Advisor/FATHER_REQUESTS.md` is an archive now. Read it for history only; never add to it.
+- **D-013 Just deploy (2026-12-23).** When work Ammar asked for is finished and tested, merge it and put it live on the homelab (this child's `deploy\deploy.ps1`) without asking again. These apps are only for Ammar, and Ammar likes to move fast.
+  - **The one exception is Ammar's data.** If a deploy could delete, lose, change or stop keeping any saved data (a new storage format, a moved or replaced volume, a clean-up, an import that overwrites), stop first. Tell Ammar what would happen to the data and wait for a yes. Harming data is never the goal, so look for a way that keeps it all.
+  - Deploy only this child, check that it is up afterwards, and then tell Ammar it is live (D-003).
+  - If Ammar said "not yet" about deploying something, that still holds until Ammar says go.
