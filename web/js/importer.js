@@ -3,7 +3,7 @@
   'use strict';
   var Plato = window.Plato, util = Plato.util, store = Plato.store, esc = util.esc;
   var job = null, busy = false, timer = null, tab = 'upload';
-  var LABEL = { 'new': 'label-success', duplicate: 'label-default', failed: 'label-warning' };
+  var LABEL = { 'new': 'good', duplicate: 'off', failed: 'warn' };
 
   function redraw() { if (Plato.app.current() === 'import') Plato.app.redraw(); }
   function poll() {
@@ -17,38 +17,37 @@
 
   function previewHtml() {
     if (!job) return '';
-    var warn = (job.warnings || []).map(function (w) { return '<div class="alert alert-warning">' + esc(w) + '</div>'; }).join('');
-    if (job.state === 'error') return warn + '<div class="alert alert-danger">' + esc(job.error) + '</div>';
+    var warn = (job.warnings || []).map(function (w) { return '<div class="alert warn">' + esc(w) + '</div>'; }).join('');
+    if (job.state === 'error') return warn + '<div class="error-box">' + esc(job.error) + '</div>';
     if (job.state === 'running') {
       var p = job.progress || { done: 0, total: 0 }, pct = p.total ? Math.round(100 * p.done / p.total) : 0;
-      return warn + '<h3>Checking places…</h3><div class="progress"><div class="progress-bar" style="width:' + pct + '%">' + p.done + ' / ' + p.total +
-        '</div></div><p class="muted">Places without coordinates are looked up with Nominatim at one per second, so big lists take a while. Results are cached.</p>';
+      return warn + '<h3>Checking places…</h3><div class="bar"><i style="width:' + pct + '%"></i></div><p>' + p.done + ' of ' + p.total + ' checked</p><p class="muted">Places without coordinates are looked up with Nominatim at one per second, so big lists take a while. Results are cached.</p>';
     }
     var c = job.counts, rows = job.rows.map(function (r) {
-      return '<tr><td><span class="label ' + LABEL[r.status] + '">' + esc(r.status === 'failed' ? 'needs pin' : r.status) + '</span></td>' +
-        '<td><b>' + esc(r.name) + '</b><div class="muted" style="font-size:12px">' + esc(r.address || '') + '</div></td><td>' + esc(r.list_name) + '</td>' +
+      return '<tr><td><span class="pill ' + LABEL[r.status] + '">' + esc(r.status === 'failed' ? 'needs pin' : r.status) + '</span></td>' +
+        '<td><b>' + esc(r.name) + '</b><div class="muted small">' + esc(r.address || '') + '</div></td><td>' + esc(r.list_name) + '</td>' +
         '<td>' + (r.saved_at ? esc(util.fmtDate(r.saved_at)) : '<span class="muted">import time (est.)</span>') + '</td>' +
         '<td class="muted">' + esc(r.detail || (r.geocoded ? 'geocoded' : '')) + '</td></tr>';
     }).join('');
     var lists = job.lists.map(function (l) {
       return '<li><b>' + esc(l.name) + '</b>: ' + l.rows + ' rows → ' + (l.exists ? 'existing list “' + esc(l.target) + '”' : 'new list') + '</li>';
     }).join('');
-    return warn + '<h3>Preview</h3><p><span class="label label-success">' + c['new'] + ' new</span> <span class="label label-default">' + c.duplicate +
-      ' duplicate</span> <span class="label label-warning">' + c.failed + ' failed to geocode</span></p><ul>' + lists + '</ul>' +
-      '<p><button class="btn btn-primary" data-act="import-commit"' + (busy || !job.rows.length ? ' disabled' : '') + '>Confirm import</button> ' +
-      '<button class="btn btn-default" data-act="import-discard">Discard</button></p>' +
+    return warn + '<h3>Preview</h3><p><span class="pill good">' + c['new'] + ' new</span> <span class="pill off">' + c.duplicate +
+      ' duplicate</span> <span class="pill warn">' + c.failed + ' failed to geocode</span></p><ul>' + lists + '</ul>' +
+      '<p><button class="btn primary" data-act="import-commit"' + (busy || !job.rows.length ? ' disabled' : '') + '>Confirm import</button> ' +
+      '<button class="btn" data-act="import-discard">Discard</button></p>' +
       '<p class="muted">Duplicates are not copied; they are only added to the list if they are not on it yet. Existing “added” dates are never changed.</p>' +
-      '<div class="fill-scroll"><table class="table table-condensed"><thead><tr><th>Result</th><th>Place</th><th>List</th><th>Saved</th><th></th></tr></thead><tbody>' +
+      '<div class="fill-scroll"><table class="data"><thead><tr><th>Result</th><th>Place</th><th>List</th><th>Saved</th><th></th></tr></thead><tbody>' +
       rows + '</tbody></table></div>';
   }
   function queueHtml() {
     var queue = store.data.places.filter(function (p) { return !util.hasPin(p); });
     if (!queue.length) return '<p class="empty">Nothing is waiting for a pin.</p>';
-    return '<table class="table table-condensed"><tbody>' + queue.map(function (p) {
-      return '<tr><td><b>' + esc(p.name) + '</b><div class="muted" style="font-size:12px">' + esc(p.address || '') + '</div></td>' +
+    return '<table class="data"><tbody>' + queue.map(function (p) {
+      return '<tr><td><b>' + esc(p.name) + '</b><div class="muted small">' + esc(p.address || '') + '</div></td>' +
         '<td>' + (util.safeUrl(p.google_maps_url) ? '<a href="' + esc(p.google_maps_url) + '" target="_blank" rel="noopener">Google Maps ↗</a>' : '') + '</td>' +
-        '<td class="text-right"><button class="btn btn-primary btn-xs" data-act="place-repin" data-id="' + p.id + '">Place on map</button> ' +
-        '<button class="btn btn-default btn-xs" data-act="place-edit" data-id="' + p.id + '">Edit</button></td></tr>';
+        '<td class="actions"><button class="btn small primary" data-act="place-repin" data-id="' + p.id + '">Place on map</button> ' +
+        '<button class="btn small" data-act="place-edit" data-id="' + p.id + '">Edit</button></td></tr>';
     }).join('') + '</tbody></table>';
   }
 
@@ -56,16 +55,16 @@
   function tabsHtml() {
     var pins = store.data.places.filter(function (p) { return !util.hasPin(p); }).length;
     var t = function (key, label) {
-      return '<li' + (tab === key ? ' class="active"' : '') + '><a href="#" data-act="import-tab" data-tab="' + key + '">' + label + '</a></li>';
+      return '<button type="button"' + (tab === key ? ' class="active" aria-current="true"' : '') + ' data-act="import-tab" data-tab="' + key + '">' + label + '</button>';
     };
-    return '<ul class="nav nav-tabs page-tabs">' + t('upload', 'Upload and preview') +
-      t('pins', 'Needs pin <span class="badge">' + pins + '</span>') + '</ul>';
+    return '<div class="tabs page-tabs">' + t('upload', 'Upload and preview') +
+      t('pins', 'Needs pin <span class="tag">' + pins + '</span>') + '</div>';
   }
   function uploadHtml() {
     return '<p>Go to <b>takeout.google.com</b>, export <b>Saved</b> and <b>Maps (your places)</b>, then upload the .zip, or the files inside it: ' +
       '<code>Saved/*.csv</code> (one per list, e.g. <code>Want to go.csv</code>, <code>Favorite places.csv</code>) and <code>Maps (your places)/Saved Places.json</code>.</p>' +
-      '<form data-form="import-upload" class="form-inline" style="margin-bottom:15px"><input class="form-control" type="file" name="files" multiple accept=".csv,.json,.zip" required> ' +
-      '<button class="btn btn-primary"' + (busy ? ' disabled' : '') + '>Upload and preview</button></form>' + previewHtml();
+      '<form data-form="import-upload" class="row wrap upload-row"><input aria-label="Takeout files" type="file" name="files" multiple accept=".csv,.json,.zip" required> ' +
+      '<button class="btn primary"' + (busy ? ' disabled' : '') + '>Upload and preview</button></form>' + previewHtml();
   }
   function pinsHtml() {
     return '<p class="muted">Places that could not be found automatically. Click “Place on map”, then click where the place is.</p>' +
@@ -75,7 +74,7 @@
   Plato.pages['import'] = {
     title: 'Import',
     render: function () {
-      return '<div class="page fill-page"><div class="page-head"><h2>Import from Google Takeout</h2></div>' + tabsHtml() +
+      return '<div class="page fill-page"><div class="page-head"><h1>Import from Google Takeout</h1></div>' + tabsHtml() +
         '<div class="tab-body">' + (tab === 'pins' ? pinsHtml() : uploadHtml()) + '</div></div>';
     },
     mount: poll,

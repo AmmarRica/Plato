@@ -14,14 +14,14 @@
         var p = db.place(item.place_id), l = db.list(item.list_id);
         if (!p || !l) return;
         var label = util.monthLabel(item.added_at);
-        if (label !== month) { html += (month ? '</div>' : '') + '<div class="timeline-block"><h3 class="timeline-month">' + esc(label) + '</h3>'; month = label; }
+        if (label !== month) { html += (month ? '</div>' : '') + '<div class="card timeline-block"><div class="card-head"><h2>' + esc(label) + '</h2></div>'; month = label; }
         html += '<div class="timeline-item" style="--c:' + util.color(l.color) + '">Added <a data-act="place-focus" data-id="' + p.id + '" role="button"><b>' +
           esc(p.name) + '</b></a> to <a href="#/lists/' + l.id + '">' + esc(l.name) + '</a> · <span class="muted" title="' +
           esc(util.fmtDateTime(item.added_at)) + '">' + esc(util.fmtDate(item.added_at)) + (item.added_at_estimated ? ' (est.)' : '') + '</span></div>';
       });
       if (month) html = '<div class="timeline-cols">' + html + '</div></div>';   // D-001: months side by side, not one long column
-      return '<div class="page"><div class="page-head"><h2>Timeline</h2>' +
-        '<select class="form-control" style="width:auto" data-change="timeline-list">' +
+      return '<div class="page"><div class="page-head"><h1>Timeline</h1>' +
+        '<select aria-label="List" data-change="timeline-list">' +
         util.options([['', 'All lists']].concat(store.data.lists.map(function (l) { return [l.id, l.name]; })), listFilter) + '</select></div>' +
         (html || '<p class="empty">Nothing yet. Each time a place is added to a list it shows up here with its date.</p>') +
         '<p class="muted" style="margin-top:10px">Dates are shown in America/New_York. “(est.)” means the import had no saved date, so the import time was used.</p></div>';

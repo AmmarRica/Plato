@@ -11,8 +11,8 @@
     return '<b>Aiden</b><p>Every “Want to try” place goes to Aiden as a story for you. ' +
       s.sent_total + ' sent so far, ' + s.pending + ' waiting.' +
       (s.last_run ? '<br><span class="muted small">Last check ' + esc(util.fmtDateTime(s.last_run)) + '</span>' : '') + '</p>' +
-      (s.last_error ? '<div class="alert alert-warning">' + esc(s.last_error) + '. Plato tries again by itself.</div>' : '') +
-      '<button type="button" class="btn btn-default btn-sm" data-act="aiden-sync">Send now</button>';
+      (s.last_error ? '<div class="alert warn">' + esc(s.last_error) + '. Plato tries again by itself.</div>' : '') +
+      '<button type="button" class="btn small" data-act="aiden-sync">Send now</button>';
   }
   function fill(s) { var box = document.getElementById('aiden-box'); if (box) box.innerHTML = html(s); }
 

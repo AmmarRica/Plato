@@ -22,9 +22,8 @@ from plato.store import Store, new_id, now_iso          # noqa: E402
 
 env.load_env(os.path.join(ROOT, ".env"))
 WEB_DIR = os.path.join(ROOT, "web")
-STYLE_DIR = os.path.join(ROOT, "style-guide")
 EXPORTS_DIR = os.path.join(ROOT, "exports")
-CSS_FILE = os.path.join(STYLE_DIR, "plato-bootstrap.css")
+CSS_FILE = os.path.join(WEB_DIR, "css", "aiden-bootstrap.css")
 DATA_FILE = env.get("PLATO_DATA", os.path.join(ROOT, "data", "plato.json"))
 MAX_BODY = 60 * 1024 * 1024
 
@@ -45,7 +44,7 @@ def app_version():
         base = "1.0.0"
     digest = hashlib.sha1()
     paths = [os.path.join(ROOT, "server.py")]
-    for folder in ("plato", "web", "style-guide"):
+    for folder in ("plato", "web"):
         for dirpath, dirnames, files in os.walk(os.path.join(ROOT, folder)):
             dirnames[:] = sorted(d for d in dirnames if d != "__pycache__")
             paths += [os.path.join(dirpath, f) for f in sorted(files) if not f.endswith(".pyc")]
@@ -172,8 +171,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True, "version": VERSION})
         if read and path.startswith("/s/"):
             return self.shared_page(path[3:].strip("/"))
-        if read and path.startswith("/style-guide/"):
-            return self.send_file(STYLE_DIR, path[len("/style-guide/"):])
         if read and path.startswith("/vendor/"):
             return self.send_file(WEB_DIR, path)
 
