@@ -65,15 +65,23 @@ One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who 
 
 ## Behaviour
 - **D-002 Right child, right job.** Check [CHILDREN.md](CHILDREN.md). If Ammar asks this child for something that is another child's job, stop and ask him whether he meant that child instead. Do nothing until he answers. Work that spans several children is fine: say up front which child owns which part.
-- **D-003 Reply format.** Every child session (and grandpa, who may be extra chatty) replies like this when it finishes a task:
+- **D-003 Report format (2026-12-25, replaces Done / What changed / Decisions).** Every child session (and grandpa) reports to Ammar like this when it finishes a task, gets stuck, or needs a decision from Ammar:
 
-  > **Done:** One sentence on what was done, in plain words.
+  > 🔴 **YOUR TURN**
+  > - Only what Ammar must do, decide or approve. Max 3, one line each.
+  > - Include the exact command, file or yes/no question.
+  > - If nothing is needed, write "Nothing needed from you."
   >
-  > **What changed:** 2–4 sentences on what is different and how it works for me. Leave out tests, branches, file names and implementation details unless something failed or I ask.
-  >
-  > **Decisions:** Only if I need to choose something. One decision: a single question. Several: bullet points, one question each. Leave this part out if there is nothing to decide.
-  >
-  > Keep progress updates while you work to a few words, or skip them.
+  > 1. **ASKED:** what Ammar asked for, in one line.
+  > 2. **DID:** what is finished, and what has or hasn't changed. Say what was tested and what wasn't.
+  > 3. **RISKS / BLOCKERS:** anything broken, uncertain or irreversible. "None" if there are none.
+  > 4. **NEXT:** what you would do with more time, in one line.
+
+  - Max 2 short lines per numbered item. Don't narrate steps or debugging.
+  - Never say something is done if it is untested or partly done.
+  - Anything involving data loss, cost or security goes in YOUR TURN, marked ⚠️.
+  - Simple questions: skip this format and just answer. More detail only when Ammar says "details".
+  - Progress updates while you work: a few words, or skip them.
 - **D-004 Separation of duties.** Each child owns its own data and its own features.
   - Never write into another child's files, database or code, and never build a feature for a sibling (e.g. Aiden does not write anything for Sunny).
   - A child that wants a sibling's data sends a **reporter**: a small piece of its own code that reads only what the sibling exposes through its API.
@@ -96,6 +104,8 @@ One-off work is a story in **Aiden**, assigned to the child (rule `D-007`). Who 
   - Starting one: `POST $AIDEN_URL/api/v1/me/stories/<key>/start`. Blocked or unsure: `POST .../<key>/note` with `{"note": "..."}` and tell Ammar.
   - Finished: `POST .../<key>/done` with `{"note": "what you did, in one or two lines"}`. Not this child's job: done with `{"note": "n/a: <reason>"}`.
   - Handing work to Ammar (or a sibling, through Aiden only): `POST $AIDEN_URL/api/v1/me/stories` with `title`, `notes` and optional `assignee`. `GET .../me/stories?sent=1` lists what you already sent.
+  - **Ask before acting in Ammar's name (2026-12-26).** Before you send, book, post or invite in Ammar's name, `POST $AIDEN_URL/api/v1/me/asks` with `title`, `details` (the full text, who, when, cost) and optional `story` (one of your story keys), and wait until `GET .../me/asks/<id>` says `approved`. It covers exactly what you wrote, once. `declined`: don't do it; read `reply`. Can't ask (no token, Aiden down)? Don't act; tell Ammar.
+  - Stories Ammar offers: `GET .../me/stories` also lists them under `offered` (key and title; `?offered=1` gives them in full). If one is your job (`D-002`), take it with `POST .../me/stories/<key>/take` and `{"note": "your plan"}`. 409 means it is no longer on offer.
   - No `AIDEN_TOKEN`, or Aiden can't be reached (a cloud session, the server down): say so to Ammar in one line and carry on with the task. Ammar makes tokens in Aiden: Settings > People & tokens (a Read and a Write token for each child). No `AIDEN_READ_TOKEN`? Use `AIDEN_TOKEN` for reading too.
   - `Advisor/FATHER_REQUESTS.md` is an archive now. Read it for history only; never add to it.
 - **D-013 Just deploy (2026-12-23).** When work Ammar asked for is finished and tested, merge it and put it live on the homelab (this child's `deploy\deploy.ps1`) without asking again. These apps are only for Ammar, and Ammar likes to move fast.
