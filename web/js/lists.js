@@ -9,10 +9,10 @@
   function cardHtml(l, i, all) {
     var count = db.itemsOfList(l.id).length, last = lastAdded(l.id);
     var btn = function (act, label, extra) {
-      return '<button class="btn btn-default btn-xs" data-act="' + act + '" data-id="' + l.id + '"' + (extra || '') + '>' + label + '</button>';
+      return '<button class="btn small" data-act="' + act + '" data-id="' + l.id + '"' + (extra || '') + '>' + label + '</button>';
     };
-    return '<div class="list-card" style="--c:' + util.color(l.color) + '"><h4><a href="#/lists/' + l.id + '">' + esc(l.name) + '</a> ' +
-      (l.is_shared ? '<span class="label label-success">shared</span>' : '') + '</h4>' +
+    return '<div class="card list-card" style="--c:' + util.color(l.color) + '"><div class="card-head"><h2><a href="#/lists/' + l.id + '">' + esc(l.name) + '</a> ' +
+      (l.is_shared ? '<span class="pill good">shared</span>' : '') + '</h2></div>' +
       (l.description ? '<p>' + esc(l.description) + '</p>' : '') +
       '<div class="muted">' + count + (count === 1 ? ' place' : ' places') + (last ? ' · last added ' + esc(util.fmtDate(last)) : '') + '</div>' +
       '<div class="btn-row">' + btn('list-edit', 'Edit') + btn('list-share', 'Share') +
@@ -22,8 +22,8 @@
   }
   function indexHtml() {
     var lists = store.data.lists;
-    return '<div class="page"><div class="page-head"><h2>Lists</h2>' +
-      '<button class="btn btn-success" data-act="list-new">+ New list</button></div>' +
+    return '<div class="page"><div class="page-head"><h1>Lists</h1>' +
+      '<button class="btn primary" data-act="list-new">+ New list</button></div>' +
       (lists.length ? '<div class="list-cards">' + lists.map(cardHtml).join('') + '</div>'
         : '<p class="empty">No lists yet. Create one, then add places to it from the map.</p>') + '</div>';
   }
@@ -31,26 +31,26 @@
     var rows = db.itemsOfList(l.id).map(function (item) {
       var p = db.place(item.place_id); if (!p) return '';
       return '<tr><td><a data-act="place-focus" data-id="' + p.id + '" role="button"><b>' + esc(p.name) + '</b></a>' +
-        (util.hasPin(p) ? '' : ' <span class="label label-warning">needs pin</span>') + '<div>' + Plato.places.chips(p.tags) + '</div>' +
+        (util.hasPin(p) ? '' : ' <span class="pill warn">needs pin</span>') + '<div>' + Plato.places.chips(p.tags) + '</div>' +
         (item.note ? '<div><em>' + esc(item.note) + '</em></div>' : '') + '</td>' +
         '<td>' + Plato.places.meta(p) + '</td>' +
         '<td title="' + esc(util.fmtDateTime(item.added_at)) + '">' + esc(util.fmtDate(item.added_at)) +
         (item.added_at_estimated ? ' <span class="muted" title="No saved date in the import; this is the import time">(est.)</span>' : '') + '</td>' +
-        '<td class="text-right" style="white-space:nowrap"><button class="btn btn-default btn-xs" data-act="item-note" data-id="' + p.id + '" data-list="' + l.id + '">Note</button> ' +
-        '<button class="btn btn-default btn-xs" data-act="place-edit" data-id="' + p.id + '">Edit</button> ' +
-        '<button class="btn btn-default btn-xs" data-act="item-remove" data-id="' + p.id + '" data-list="' + l.id + '">Remove</button></td></tr>';
+        '<td class="actions"><button class="btn small" data-act="item-note" data-id="' + p.id + '" data-list="' + l.id + '">Note</button> ' +
+        '<button class="btn small" data-act="place-edit" data-id="' + p.id + '">Edit</button> ' +
+        '<button class="btn small" data-act="item-remove" data-id="' + p.id + '" data-list="' + l.id + '">Remove</button></td></tr>';
     }).join('');
     /* D-001: one screen on desktop. Places on the left (scrolls on its own), map on the right. */
-    return '<div class="page split-page"><div class="page-head"><h2><span class="swatch" style="background:' + util.color(l.color) + '"></span>' +
-      esc(l.name) + (l.is_shared ? ' <span class="label label-success">shared</span>' : '') + '</h2>' +
-      '<a class="btn btn-default" href="#/lists">← All lists</a>' +
-      '<button class="btn btn-default" data-act="list-on-map" data-id="' + l.id + '">Open on main map</button>' +
-      '<button class="btn btn-default" data-act="list-edit" data-id="' + l.id + '">Edit</button>' +
-      '<button class="btn btn-primary" data-act="list-share" data-id="' + l.id + '">Share</button>' +
-      (l.is_shared ? '<button class="btn btn-default" data-act="list-unshare" data-id="' + l.id + '">Stop sharing</button>' : '') + '</div>' +
+    return '<div class="page split-page"><div class="page-head"><h1><span class="swatch" style="background:' + util.color(l.color) + '"></span>' +
+      esc(l.name) + (l.is_shared ? ' <span class="pill good">shared</span>' : '') + '</h1>' +
+      '<a class="btn" href="#/lists">← All lists</a>' +
+      '<button class="btn" data-act="list-on-map" data-id="' + l.id + '">Open on main map</button>' +
+      '<button class="btn" data-act="list-edit" data-id="' + l.id + '">Edit</button>' +
+      '<button class="btn primary" data-act="list-share" data-id="' + l.id + '">Share</button>' +
+      (l.is_shared ? '<button class="btn" data-act="list-unshare" data-id="' + l.id + '">Stop sharing</button>' : '') + '</div>' +
       (l.description ? '<p>' + esc(l.description) + '</p>' : '') +
       '<div class="split-body"><div class="split-list">' +
-      (rows ? '<table class="table list-items"><thead><tr><th>Place</th><th></th><th>Added</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>'
+      (rows ? '<table class="data list-items"><thead><tr><th>Place</th><th></th><th>Added</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>'
         : '<p class="empty">No places on this list yet. Open a place on the map and choose “Add to list”.</p>') +
       '</div><div id="mini-map"></div></div></div>';
   }
@@ -58,12 +58,12 @@
     l = l || { color: util.PALETTE[store.data.lists.length % util.PALETTE.length] };
     Plato.modal.open({ title: l.id ? 'Edit list' : 'New list', body:
       '<form data-form="list"><input type="hidden" name="id" value="' + esc(l.id || '') + '">' +
-      '<div class="form-group"><label>Name</label><input class="form-control" name="name" value="' + esc(l.name || '') + '" required autofocus placeholder="Best Coffee in Philly"></div>' +
-      '<div class="form-group"><label>Description</label><textarea class="form-control" name="description" rows="2">' + esc(l.description || '') + '</textarea></div>' +
-      '<div class="row"><div class="col-xs-4"><div class="form-group"><label>Color</label><input class="form-control" type="color" name="color" value="' + esc(util.color(l.color)) + '"></div></div>' +
-      '<div class="col-xs-8"><div class="form-group"><label>Share address: /s/…</label><input class="form-control" name="share_slug" value="' + esc(l.share_slug || '') +
-      '" pattern="[a-z0-9][a-z0-9-]*" placeholder="made from the name"></div></div></div>' +
-      '<div class="text-right"><button type="button" class="btn btn-default" data-act="modal-close">Cancel</button> <button class="btn btn-primary">Save</button></div></form>' });
+      '<label class="field">Name<input name="name" value="' + esc(l.name || '') + '" required autofocus placeholder="Best Coffee in Philly"></label>' +
+      '<label class="field">Description<textarea name="description" rows="2">' + esc(l.description || '') + '</textarea></label>' +
+      '<div class="form-grid two"><label class="field">Color<input type="color" name="color" value="' + esc(util.color(l.color)) + '"></label>' +
+      '<label class="field">Share address: /s/…<input name="share_slug" value="' + esc(l.share_slug || '') +
+      '" pattern="[a-z0-9][a-z0-9-]*" placeholder="made from the name"></label></div>' +
+      '<div class="modal-foot"><button type="button" class="btn" data-act="modal-close">Cancel</button> <button class="btn primary">Save</button></div></form>' });
   }
 
   Plato.lists = {
@@ -146,9 +146,9 @@
           Plato.modal.open({ title: 'List shared', body:
             '<p><b>Read-only page</b> (works while this server is running):<br><a href="' + esc(res.url) + '" target="_blank">' + esc(url) + '</a></p>' +
             '<p><b>Self-contained file</b> to send or host anywhere:<br><code>' + esc(res.path) + '</code> ' +
-            '<a class="btn btn-default btn-xs" href="' + esc(res.download) + '" download>Download</a></p>' +
+            '<a class="btn small" href="' + esc(res.download) + '" download>Download</a></p>' +
             '<p class="muted">Only public fields are included. Private notes never leave Plato. Click Share again after changes to refresh the file.</p>' +
-            '<div class="text-right"><button class="btn btn-primary" data-act="modal-close">Done</button></div>' });
+            '<div class="modal-foot"><button class="btn primary" data-act="modal-close">Done</button></div>' });
         }).catch(function (err) { Plato.toast('Share failed: ' + err.message, 'error'); });
     }
   });

@@ -39,61 +39,64 @@
     popupHtml: function (p) {
       var url = util.safeUrl(p.google_maps_url) ||
         (util.hasPin(p) ? 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng : '');
-      var h = '<div class="popup"><h4>' + esc(p.name) + '</h4>' + places.chips(p.tags);
+      var h = '<div class="popup"><h3>' + esc(p.name) + '</h3>' + places.chips(p.tags);
       if (places.meta(p)) h += '<div class="row-gap">' + places.meta(p) + '</div>';
       if (p.notes_public) h += '<div class="row-gap">' + esc(p.notes_public) + '</div>';
       if ((p.must_order || []).length) h += '<div class="row-gap"><b>Must order:</b> ' + esc(p.must_order.join(', ')) + '</div>';
       if (p.address) h += '<div class="row-gap muted">' + esc(p.address) + '</div>';
       h += '<div class="row-gap">' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Google Maps ↗</a> ' : '') + '</div>';
-      h += '<div class="row-gap"><button class="btn btn-primary btn-xs" data-act="place-lists" data-id="' + p.id + '">+ Add to list</button> ' +
-        '<button class="btn btn-default btn-xs" data-act="place-edit" data-id="' + p.id + '">Edit</button></div></div>';
+      h += '<div class="row-gap"><button class="btn small primary" data-act="place-lists" data-id="' + p.id + '">+ Add to list</button> ' +
+        '<button class="btn small" data-act="place-edit" data-id="' + p.id + '">Edit</button></div></div>';
       return h;
     },
     rowHtml: function (p) {
       return '<div class="place-row" data-act="place-focus" data-id="' + p.id + '"><div class="name">' + esc(p.name) +
-        (util.hasPin(p) ? '' : ' <span class="label label-warning">needs pin</span>') + '</div>' +
+        (util.hasPin(p) ? '' : ' <span class="pill warn">needs pin</span>') + '</div>' +
         '<div>' + places.chips(p.tags) + '</div><div class="sub">' + places.meta(p) + '</div></div>';
     },
 
     /* place = existing place to edit, or null with a draft {name,address,lat,lng} for a new one */
     openForm: function (place, draft) {
       var p = place || Object.assign({ status: 'recommend', tags: [], must_order: [] }, draft || {});
-      var field = function (label, html) { return '<div class="form-group"><label>' + label + '</label>' + html + '</div>'; };
+      var field = function (label, html) { return '<label class="field">' + label + html + '</label>'; };
+      /* Groups of chips or checkboxes: a plain box, because a <label> may hold only one control. */
+      var group = function (label, html) { return '<div class="field-group"><div class="field-label">' + label + '</div>' + html + '</div>'; };
       var text = function (name, value, more) {
-        return '<input class="form-control" name="' + name + '" value="' + esc(value == null ? '' : value) + '" ' + (more || '') + '>';
+        return '<input name="' + name + '" value="' + esc(value == null ? '' : value) + '" ' + (more || '') + '>';
       };
       var listBoxes = store.data.lists.map(function (l) {
         var on = place ? !!db.item(l.id, place.id) : false;
-        return '<label class="checkbox-inline"><input type="checkbox" name="lists" value="' + l.id + '"' + (on ? ' checked' : '') + '> ' +
+        return '<label class="check-inline"><input type="checkbox" name="lists" value="' + l.id + '"' + (on ? ' checked' : '') + '> ' +
           '<span class="swatch" style="background:' + util.color(l.color) + '"></span>' + esc(l.name) + '</label>';
       }).join(' ') || '<span class="muted">No lists yet. Create one on the Lists page.</span>';
       var tagPicks = store.data.tags.map(function (t) {
         return places.chip(t.name, ' data-act="tag-pick" data-tag="' + esc(t.name) + '" role="button"');
       }).join('');
       Plato.modal.open({
+        large: true,
         title: place ? 'Edit place' : 'Add place',
         body: '<form data-form="place"><input type="hidden" name="id" value="' + esc(p.id || '') + '">' +
           field('Name', text('name', p.name, 'required autofocus')) +
           field('Address', text('address', p.address)) +
-          '<div class="row"><div class="col-xs-4">' + field('Latitude', text('lat', p.lat, 'type="number" step="any"')) + '</div>' +
-          '<div class="col-xs-4">' + field('Longitude', text('lng', p.lng, 'type="number" step="any"')) + '</div>' +
-          '<div class="col-xs-4">' + field('&nbsp;', place ? '<button type="button" class="btn btn-default btn-block" data-act="place-repin" data-id="' + p.id + '">Move pin</button>' : '<p class="form-control-static muted">from the map</p>') + '</div></div>' +
-          field('Tags (comma separated)', text('tags', (p.tags || []).join(', '), 'id="place-tags" placeholder="korean, bbq"') +
-            '<div style="margin-top:5px">' + tagPicks + '</div>') +
-          '<div class="row"><div class="col-xs-4">' + field('Status', '<select class="form-control" name="status">' +
-            util.options(Object.keys(util.STATUS).map(function (k) { return [k, util.STATUS[k]]; }), p.status) + '</select>') + '</div>' +
-          '<div class="col-xs-4">' + field('Price', '<select class="form-control" name="price">' +
-            util.options([['', '—'], [1, '$'], [2, '$$'], [3, '$$$'], [4, '$$$$']], p.price) + '</select>') + '</div>' +
-          '<div class="col-xs-4">' + field('Rating', '<select class="form-control" name="rating">' +
-            util.options([['', '—'], [5, '★★★★★'], [4, '★★★★'], [3, '★★★'], [2, '★★'], [1, '★']], p.rating) + '</select>') + '</div></div>' +
+          '<div class="form-grid">' + field('Latitude', text('lat', p.lat, 'type="number" step="any"')) +
+          field('Longitude', text('lng', p.lng, 'type="number" step="any"')) +
+          '<div class="pin-cell">' + (place ? '<button type="button" class="btn block" data-act="place-repin" data-id="' + p.id + '">Move pin</button>' : '<span class="muted">from the map</span>') + '</div></div>' +
+          field('Tags (comma separated)', text('tags', (p.tags || []).join(', '), 'id="place-tags" placeholder="korean, bbq"')) +
+          (tagPicks ? '<div class="tag-picks">' + tagPicks + '</div>' : '') +
+          '<div class="form-grid">' + field('Status', '<select name="status">' +
+            util.options(Object.keys(util.STATUS).map(function (k) { return [k, util.STATUS[k]]; }), p.status) + '</select>') +
+          field('Price', '<select name="price">' +
+            util.options([['', '—'], [1, '$'], [2, '$$'], [3, '$$$'], [4, '$$$$']], p.price) + '</select>') +
+          field('Rating', '<select name="rating">' +
+            util.options([['', '—'], [5, '★★★★★'], [4, '★★★★'], [3, '★★★'], [2, '★★'], [1, '★']], p.rating) + '</select>') + '</div>' +
           field('Must order (comma separated)', text('must_order', (p.must_order || []).join(', '), 'placeholder="galbi, japchae"')) +
-          field('Public note (shown on shared maps)', '<textarea class="form-control" name="notes_public" rows="2">' + esc(p.notes_public) + '</textarea>') +
-          field('Private note (never shared)', '<textarea class="form-control" name="notes_private" rows="2">' + esc(p.notes_private) + '</textarea>') +
+          '<div class="form-grid two">' + field('Public note (shown on shared maps)', '<textarea name="notes_public" rows="2">' + esc(p.notes_public) + '</textarea>') +
+          field('Private note (never shared)', '<textarea name="notes_private" rows="2">' + esc(p.notes_private) + '</textarea>') + '</div>' +
           field('Google Maps link', text('google_maps_url', p.google_maps_url, 'type="url" placeholder="https://maps.app.goo.gl/..."')) +
-          field('Lists', '<div>' + listBoxes + '</div>') +
-          '<div class="text-right">' + (place ? '<button type="button" class="btn btn-danger pull-left" data-act="place-delete" data-id="' + p.id + '">Delete</button>' : '') +
-          '<button type="button" class="btn btn-default" data-act="modal-close">Cancel</button> ' +
-          '<button type="submit" class="btn btn-primary">Save</button></div></form>'
+          group('Lists', listBoxes) +
+          '<div class="modal-foot">' + (place ? '<button type="button" class="btn danger left" data-act="place-delete" data-id="' + p.id + '">Delete</button>' : '') +
+          '<button type="button" class="btn" data-act="modal-close">Cancel</button> ' +
+          '<button type="submit" class="btn primary">Save</button></div></form>'
       });
     },
 
@@ -103,15 +106,15 @@
         var item = db.item(l.id, id);
         return '<tr><td><span class="swatch" style="background:' + util.color(l.color) + '"></span>' + esc(l.name) + '</td>' +
           '<td class="muted">' + (item ? 'added ' + esc(util.fmtDate(item.added_at)) : '') + '</td>' +
-          '<td class="text-right"><button class="btn btn-xs ' + (item ? 'btn-default' : 'btn-primary') + '" data-act="place-list-toggle" data-id="' + id +
+          '<td class="actions"><button class="btn small' + (item ? '' : ' primary') + '" data-act="place-list-toggle" data-id="' + id +
           '" data-list="' + l.id + '">' + (item ? 'Remove' : '+ Add') + '</button></td></tr>';
       }).join('');
       Plato.modal.open({
         title: 'Lists for ' + p.name,
-        body: (rows ? '<table class="table table-condensed">' + rows + '</table>' : '<p class="muted">No lists yet.</p>') +
-          '<form class="form-inline" data-form="quick-list"><input type="hidden" name="place" value="' + id + '">' +
-          '<input class="form-control input-sm" name="name" placeholder="New list name" required> ' +
-          '<button class="btn btn-default btn-sm">Create and add</button></form>'
+        body: (rows ? '<table class="data">' + rows + '</table>' : '<p class="empty">No lists yet. Name one below to create it.</p>') +
+          '<form class="row quick-list" data-form="quick-list"><input type="hidden" name="place" value="' + id + '">' +
+          '<input aria-label="New list name" name="name" placeholder="New list name" required> ' +
+          '<button class="btn">Create and add</button></form>'
       });
     }
   };

@@ -26,40 +26,40 @@
       return '<button class="tag-chip' + (on ? '' : ' off') + '" style="background:' + bg + ';color:' + util.textOn(bg) +
         '" data-act="filter-tag" data-tag="' + esc(t.name) + '">' + esc((t.icon ? t.icon + ' ' : '') + t.name) + '</button>';
     }).join('') || '<span class="muted">Tags appear here once places have them.</span>';
-    return '<div class="filter-block"><input class="form-control input-sm" placeholder="Search places" value="' + esc(f.q) + '" data-input="filter-q"></div>' +
-      '<div class="filter-block"><label>List</label><select class="form-control input-sm" data-change="filter" data-key="list">' +
-      util.options([['', 'All places']].concat(d.lists.map(function (l) { return [l.id, l.name]; })), f.list) + '</select></div>' +
-      '<div class="filter-block"><label>Tags</label>' + chips + '</div>' +
-      '<div class="filter-block filter-row"><div><label>Status</label><select class="form-control input-sm" data-change="filter" data-key="status">' +
-      util.options([['', 'Any']].concat(Object.keys(util.STATUS).map(function (k) { return [k, util.STATUS[k]]; })), f.status) + '</select></div>' +
-      '<div><label>Price</label><select class="form-control input-sm" data-change="filter" data-key="price">' +
-      util.options([['', 'Any'], [1, '$'], [2, '$$'], [3, '$$$'], [4, '$$$$']], f.price) + '</select></div>' +
-      '<div><label>Added, last N days</label><input type="number" min="1" class="form-control input-sm" placeholder="any" value="' + esc(f.days) +
-      '" data-change="filter" data-key="days"></div></div>';
+    return '<div class="filter-block"><input type="search" aria-label="Search places" placeholder="Search places" value="' + esc(f.q) + '" data-input="filter-q"></div>' +
+      '<div class="filter-block"><label class="field">List<select data-change="filter" data-key="list">' +
+      util.options([['', 'All places']].concat(d.lists.map(function (l) { return [l.id, l.name]; })), f.list) + '</select></label></div>' +
+      '<div class="filter-block"><div class="field-label">Tags</div>' + chips + '</div>' +
+      '<div class="filter-block filter-row"><label class="field">Status<select data-change="filter" data-key="status">' +
+      util.options([['', 'Any']].concat(Object.keys(util.STATUS).map(function (k) { return [k, util.STATUS[k]]; })), f.status) + '</select></label>' +
+      '<label class="field">Price<select data-change="filter" data-key="price">' +
+      util.options([['', 'Any'], [1, '$'], [2, '$$'], [3, '$$$'], [4, '$$$$']], f.price) + '</select></label>' +
+      '<label class="field" title="Added to a list in the last N days">Last N days<input type="number" min="1" placeholder="any" value="' + esc(f.days) +
+      '" data-change="filter" data-key="days"></label></div>';
   }
   function listHtml() {
     var shown = Plato.places.filter(state.filters), total = store.data.places.length;
     var unpinned = store.data.places.filter(function (p) { return !util.hasPin(p); }).length;
-    return '<div class="muted" style="margin:6px 0">' + shown.length + ' of ' + total + ' places ' +
-      '<a class="pull-right" data-act="filter-clear" role="button">clear filters</a></div>' +
-      (unpinned ? '<div class="alert alert-warning" style="padding:6px 10px">' + unpinned + ' need a pin. <a href="#/import">Open the queue</a></div>' : '') +
-      (shown.map(Plato.places.rowHtml).join('') || '<p class="muted">Nothing here yet. Use “+ Add place” or the Import page.</p>');
+    return '<div class="muted small panel-count">' + shown.length + ' of ' + total + ' places<span class="spacer"></span>' +
+      '<a data-act="filter-clear" role="button">clear filters</a></div>' +
+      (unpinned ? '<div class="alert warn">' + unpinned + ' need a pin. <a href="#/import">Open the queue</a></div>' : '') +
+      (shown.map(Plato.places.rowHtml).join('') || '<p class="empty">Nothing here yet. Use “+ Add place” or the Import page.</p>');
   }
   function addHtml() {
     var res = state.results;
-    return '<h4>Add a place</h4><form data-form="geo-search"><div class="input-group"><input class="form-control" name="q" placeholder="Name or address" required autofocus>' +
-      '<span class="input-group-btn"><button class="btn btn-primary"' + (state.searching ? ' disabled' : '') + '>' + (state.searching ? 'Searching…' : 'Search') + '</button></span></div></form>' +
+    return '<h2>Add a place</h2><form data-form="geo-search"><div class="row search-row"><input aria-label="Name or address" name="q" placeholder="Name or address" required autofocus>' +
+      '<button class="btn primary"' + (state.searching ? ' disabled' : '') + '>' + (state.searching ? 'Searching…' : 'Search') + '</button></div></form>' +
       '<p class="muted" style="margin-top:8px">…or click the map to drop a pin.</p>' +
       (res ? (res.length ? res.map(function (r, i) {
         return '<div class="place-row" data-act="geo-pick" data-i="' + i + '"><div class="name">' + esc(r.name || r.display_name.split(',')[0]) +
           '</div><div class="sub">' + esc(r.display_name) + '</div></div>';
       }).join('') : '<p>No matches. Try adding a city, or click the map.</p>') : '') +
-      '<p style="margin-top:10px"><button class="btn btn-default btn-sm" data-act="place-add-cancel">Cancel</button></p>' +
-      '<p class="muted" style="font-size:11px">Search by Nominatim / OpenStreetMap.</p>';
+      '<p style="margin-top:10px"><button class="btn small" data-act="place-add-cancel">Cancel</button></p>' +
+      '<p class="muted">Search by Nominatim / OpenStreetMap.</p>';
   }
   function panelHtml() {
     if (state.adding) return addHtml();
-    return '<p><button class="btn btn-success btn-block" data-act="place-add">+ Add place</button></p>' +
+    return '<p><button class="btn primary block" data-act="place-add">+ Add place</button></p>' +
       '<div id="panel-filters">' + filtersHtml() + '</div><div id="panel-list">' + listHtml() + '</div>';
   }
 
@@ -202,15 +202,15 @@
     'settings-open': function () {
       var s = store.data.settings;
       var input = function (label, name, value) {
-        return '<div class="form-group"><label>' + label + '</label><input class="form-control" type="number" step="any" name="' + name + '" value="' + esc(value) + '" required></div>';
+        return '<label class="field">' + label + '<input type="number" step="any" name="' + name + '" value="' + esc(value) + '" required></label>';
       };
-      Plato.modal.open({ title: 'Settings', body: '<form data-form="settings">' + input('Home latitude', 'home_lat', s.home_lat) +
-        input('Home longitude', 'home_lng', s.home_lng) + input('Default zoom (1 to 19)', 'default_zoom', s.default_zoom) +
+      Plato.modal.open({ title: 'Settings', body: '<form data-form="settings"><div class="form-grid">' + input('Home latitude', 'home_lat', s.home_lat) +
+        input('Home longitude', 'home_lng', s.home_lng) + input('Default zoom (1 to 19)', 'default_zoom', s.default_zoom) + '</div>' +
         '<p class="muted">Home is where the map opens and what place searches prefer. Times are shown in America/New_York.</p>' +
         Plato.aiden.box() +
         (Plato.version && Plato.version.current() ? '<p class="muted small">Plato ' + esc(Plato.version.current()) + '</p>' : '') +
-        '<div class="text-right">' + (state.view ? '<button type="button" class="btn btn-default pull-left" data-act="settings-use-view">Use current map view</button>' : '') +
-        '<button type="button" class="btn btn-default" data-act="modal-close">Cancel</button> <button class="btn btn-primary">Save</button></div></form>' });
+        '<div class="modal-foot">' + (state.view ? '<button type="button" class="btn left" data-act="settings-use-view">Use current map view</button>' : '') +
+        '<button type="button" class="btn" data-act="modal-close">Cancel</button> <button class="btn primary">Save</button></div></form>' });
       Plato.aiden.load();
     },
     'settings-use-view': function (el) {

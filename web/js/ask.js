@@ -7,12 +7,12 @@
   function draw() {
     var root = document.getElementById('ask-root');
     if (!open) { root.innerHTML = ''; return; }
-    root.innerHTML = '<div class="ask-box"><div class="ask-head"><span>💬 Ask Plato</span><a data-act="ask-toggle">✕</a></div><div class="ask-log" id="ask-log">' +
+    root.innerHTML = '<div class="ask-box"><div class="ask-head"><h2>Ask Plato</h2><button type="button" class="icon-btn" data-act="ask-toggle" title="Close" aria-label="Close">&times;</button></div><div class="ask-log" id="ask-log">' +
       (log.length ? '' : '<p class="muted">Ask about your saved places, e.g. “where should I get coffee near Rittenhouse?”</p>') +
       log.map(function (m) { return '<div class="ask-msg ' + m.role + '">' + esc(m.content) + '</div>'; }).join('') +
       (busy ? '<div class="ask-msg assistant muted">Plato is thinking…</div>' : '') + '</div>' +
-      '<form data-form="ask"><input class="form-control input-sm" name="question" placeholder="Ask a question" autocomplete="off" required' + (busy ? ' disabled' : '') + '>' +
-      '<button class="btn btn-primary btn-sm"' + (busy ? ' disabled' : '') + '>Ask</button></form></div>';
+      '<form data-form="ask"><input name="question" aria-label="Question" placeholder="Ask a question" autocomplete="off" required' + (busy ? ' disabled' : '') + '>' +
+      '<button class="btn primary"' + (busy ? ' disabled' : '') + '>Ask</button></form></div>';
     var el = document.getElementById('ask-log'); el.scrollTop = el.scrollHeight;
     var input = root.querySelector('input'); if (input && !busy) input.focus();
   }

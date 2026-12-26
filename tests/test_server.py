@@ -49,6 +49,15 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("GET", "/vendor/basemap/basemap.json")[0], 200)
         self.assertEqual(self.call("GET", "/../server.py")[0], 404)
 
+    def test_shared_look_is_the_unchanged_advisor_copy(self):
+        """D-009: web/css/aiden-bootstrap.css is never edited here; the app and shared pages load it."""
+        with open(os.path.join(server.ROOT, "Advisor", "aiden-bootstrap.css"), encoding="utf-8") as fh:
+            master = fh.read()
+        with open(server.CSS_FILE, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), master)
+        self.assertIn(b"/css/aiden-bootstrap.css", self.call("GET", "/")[1])
+        self.assertEqual(self.call("GET", "/css/aiden-bootstrap.css")[0], 200)
+
     def test_data_round_trip_and_share(self):
         self.assertEqual(self.call("PUT", "/api/data", sample_doc())[0], 200)
         status, doc = self.call("GET", "/api/data")

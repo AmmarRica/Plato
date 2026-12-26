@@ -61,7 +61,7 @@ def render(doc, lst, css_text=None):
     Leaflet from unpkg); without it the page uses the app's own local files."""
     title = f"{lst.get('name', '')} · Plato's picks"
     if css_text is None:
-        assets = ('<link rel="stylesheet" href="/style-guide/plato-bootstrap.css">\n'
+        assets = ('<link rel="stylesheet" href="/css/aiden-bootstrap.css">\n'
                   '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">\n'
                   '<script src="/vendor/leaflet/leaflet.js"></script>')
     else:
@@ -98,20 +98,20 @@ __ASSETS__
 <style>
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column}
-.sh-head{padding:10px 16px;border-bottom:1px solid #ddd;border-top:4px solid var(--c,#d9534f);background:#fff}
+.sh-head{padding:10px 16px;border-bottom:1px solid var(--line);border-top:4px solid var(--c,#d9534f);background:#fff}
 .sh-head h1{font-size:22px;margin:0 0 2px}
-.sh-head p{margin:0;color:#777}
+.sh-head p{margin:0;color:var(--muted)}
 .sh-body{flex:1;display:flex;min-height:0}
-.sh-list{width:340px;max-width:40%;overflow:auto;border-right:1px solid #ddd;background:#fafafa}
+.sh-list{width:340px;max-width:40%;overflow:auto;border-right:1px solid var(--line);background:var(--panel)}
 .sh-item{padding:10px 14px;border-bottom:1px solid #eee;cursor:pointer}
-.sh-item:hover,.sh-item.on{background:#fff7e0}
-.sh-item h4{margin:0 0 3px;font-size:15px}
-.sh-item small{color:#888}
+.sh-item:hover,.sh-item.on{background:var(--accent-soft)}
+.sh-item h2{margin:0 0 3px;font-size:15px}
+.sh-item small{color:var(--muted)}
 #map{flex:1;min-height:260px}
-.chip{display:inline-block;padding:1px 7px;margin:1px 2px 1px 0;border-radius:10px;font-size:11px;color:#fff}
-.stars{color:#f0ad4e;letter-spacing:1px}
+.chip{display:inline-block;padding:1px 7px;margin:1px 2px 1px 0;border-radius:3px;font-size:12px;color:#fff}
+.stars{color:var(--warn);letter-spacing:1px}
 .sh-pin{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.sh-foot{padding:5px 16px;font-size:11px;color:#999;border-top:1px solid #eee;background:#fff}
+.sh-foot{padding:5px 16px;font-size:12px;color:var(--muted);border-top:1px solid #eee;background:#fff}
 @media (max-width:700px){.sh-body{flex-direction:column-reverse}.sh-list{width:auto;max-width:none;flex:1;border-right:0}#map{flex:none;height:45vh}}
 </style>
 </head>
@@ -147,7 +147,7 @@ body{display:flex;flex-direction:column}
     if (p.notes_public) h += '<div>' + esc(p.notes_public) + '</div>';
     if (p.note) h += '<div><em>' + esc(p.note) + '</em></div>';
     if ((p.must_order || []).length) h += '<div><b>Must order:</b> ' + esc(p.must_order.join(', ')) + '</div>';
-    if (p.address) h += '<div style="color:#888">' + esc(p.address) + '</div>';
+    if (p.address) h += '<div class="muted">' + esc(p.address) + '</div>';
     if (safeUrl(p.google_maps_url)) h += '<a href="' + esc(p.google_maps_url) + '" target="_blank" rel="noopener">Open in Google Maps</a>';
     return h;
   };
@@ -156,7 +156,7 @@ body{display:flex;flex-direction:column}
     esc(data.list.description || '') + (data.list.description ? ' · ' : '') + data.places.length + ' places · Plato\'s picks</p>';
   var listEl = document.getElementById('list');
   listEl.innerHTML = data.places.map(function (p, i) {
-    return '<div class="sh-item" data-i="' + i + '"><h4>' + esc(p.name) + '</h4>' + chips(p) +
+    return '<div class="sh-item" data-i="' + i + '"><h2>' + esc(p.name) + '</h2>' + chips(p) +
       (meta(p) ? '<div>' + meta(p) + '</div>' : '') +
       (p.notes_public ? '<div>' + esc(p.notes_public) + '</div>' : '') +
       '<small>Added ' + esc(fmt(p.added_at)) + '</small></div>'; }).join('') ||

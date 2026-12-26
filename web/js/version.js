@@ -26,8 +26,8 @@
     var el = document.createElement('div');
     el.id = 'version-toast';
     el.innerHTML = '<span class="toast version-toast">New version ' + util.esc(version) + ' is ready. ' +
-      '<button type="button" class="btn btn-primary btn-xs" data-act="version-refresh">Refresh</button>' +
-      '<button type="button" class="close" data-act="version-dismiss" title="Close" aria-label="Close">&times;</button></span>';
+      '<button type="button" class="btn small primary" data-act="version-refresh">Refresh</button>' +
+      '<button type="button" class="icon-btn" data-act="version-dismiss" title="Close" aria-label="Close">&times;</button></span>';
     document.getElementById('toast-root').appendChild(el);
     shown = version;
   }

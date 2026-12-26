@@ -180,8 +180,8 @@ plato/        env.py  store.py  geocode.py  takeout.py  share.py  ask.py  aiden.
 tests/        unittest suite
 data/         plato.json (gitignored)
 exports/      shared HTML files
-style-guide/  plato-bootstrap.css
 web/          index.html  css/plato.css  js/*.js  vendor/leaflet  vendor/leaflet-markercluster
 ```
 
-`style-guide/plato-bootstrap.css` is stock Bootstrap 3.4.1. To match Aiden exactly, overwrite it with Aiden's CSS file.
+`web/css/aiden-bootstrap.css` is the look shared by all of Ammar's apps (design rule D-009), an unchanged copy of
+`Advisor/aiden-bootstrap.css`. When the Advisor copy changes, copy it again. Plato's own styles go in `web/css/plato.css`.

@@ -53,9 +53,9 @@
   Plato.modal = {
     open: function (opts) {
       document.getElementById('modal-root').innerHTML =
-        '<div class="modal plato-modal" data-act="modal-backdrop"><div class="modal-dialog' + (opts.large ? ' modal-lg' : '') + '">' +
-        '<div class="modal-content"><div class="modal-header"><button type="button" class="close" data-act="modal-close">&times;</button>' +
-        '<h4 class="modal-title">' + util.esc(opts.title) + '</h4></div><div class="modal-body">' + opts.body + '</div></div></div></div>';
+        '<div class="modal-bg" data-act="modal-backdrop"><div class="modal' + (opts.large ? ' wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
+        '<div class="modal-head"><h2 id="modal-title">' + util.esc(opts.title) + '</h2>' +
+        '<button type="button" class="icon-btn" data-act="modal-close" title="Close" aria-label="Close">&times;</button></div>' + opts.body + '</div></div>';
       var first = document.querySelector('#modal-root [autofocus]');
       if (first) first.focus();
     },
