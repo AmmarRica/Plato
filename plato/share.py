@@ -11,7 +11,7 @@ from .store import atomic_write, now_iso
 
 PUBLIC_FIELDS = ("name", "address", "lat", "lng", "google_maps_url", "tags", "price",
                  "rating", "status", "notes_public", "must_order")
-LEAFLET_CDN = "https://unpkg.com/leaflet@1.9.4/dist"
+WEB_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 
 
@@ -56,18 +56,40 @@ def _embed(payload):
     return json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
 
 
+def _web_file(rel):
+    with open(os.path.join(WEB_DIR, *rel.split("/")), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def _inline_script(text):
+    return "<script>" + text.replace("</script", "<\\/script") + "</script>"
+
+
+def _map_assets():
+    """Leaflet and the built-in outline map, inlined. A file opened from disk sends no
+    Referer, which OpenStreetMap's tile policy requires, so exports never load its tiles.
+    The neighborhoods stay out: their terms for passing copies on are unchecked."""
+    basemap = json.loads(_web_file("vendor/basemap/basemap.json"))
+    basemap["layers"].pop("hoods", None)
+    basemap.update(hood_labels=[], sources="Natural Earth")
+    return "\n".join([
+        f"<!-- Leaflet\n{_web_file('vendor/leaflet/LICENSE')}-->",
+        f"<style>{_web_file('vendor/leaflet/leaflet.css')}</style>",
+        _inline_script(_web_file("vendor/leaflet/leaflet.js")),
+        _inline_script(f"window.PLATO_BASEMAP = {_embed(basemap)};"),
+        _inline_script(_web_file("js/basemap.js"))])
+
+
 def render(doc, lst, css_text=None):
-    """Build the page. With css_text the result is self-contained (CSS inlined,
-    Leaflet from unpkg); without it the page uses the app's own local files."""
+    """Build the page. With css_text the result is one self-contained file that loads
+    nothing from the internet; without it the page uses the app's own local files."""
     title = f"{lst.get('name', '')} · Plato's picks"
     if css_text is None:
         assets = ('<link rel="stylesheet" href="/css/aiden-bootstrap.css">\n'
                   '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">\n'
                   '<script src="/vendor/leaflet/leaflet.js"></script>')
     else:
-        assets = (f"<style>{css_text}</style>\n"
-                  f'<link rel="stylesheet" href="{LEAFLET_CDN}/leaflet.css">\n'
-                  f'<script src="{LEAFLET_CDN}/leaflet.js"></script>')
+        assets = f"<style>{css_text}</style>\n{_map_assets()}"
     return (PAGE.replace("__TITLE__", html.escape(title))
             .replace("__ASSETS__", assets)
             .replace("__DATA__", _embed(public_payload(doc, lst))))
@@ -111,6 +133,9 @@ body{display:flex;flex-direction:column}
 .chip{display:inline-block;padding:1px 7px;margin:1px 2px 1px 0;border-radius:3px;font-size:12px;color:#fff}
 .stars{color:var(--warn);letter-spacing:1px}
 .sh-pin{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sh-note{margin:0;padding:6px 14px;font-size:12px;color:var(--muted);background:#fff;border-bottom:1px solid #eee}
+.offline-label{text-align:center;white-space:nowrap;font-size:12px;color:#444;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.offline-label.big{font-size:14px;font-weight:bold}
 .sh-foot{padding:5px 16px;font-size:12px;color:var(--muted);border-top:1px solid #eee;background:#fff}
 @media (max-width:700px){.sh-body{flex-direction:column-reverse}.sh-list{width:auto;max-width:none;flex:1;border-right:0}#map{flex:none;height:45vh}}
 </style>
@@ -161,9 +186,12 @@ body{display:flex;flex-direction:column}
       (p.notes_public ? '<div>' + esc(p.notes_public) + '</div>' : '') +
       '<small>Added ' + esc(fmt(p.added_at)) + '</small></div>'; }).join('') ||
     '<div class="sh-item">No places yet.</div>';
-  if (!window.L) { document.getElementById('map').innerHTML = '<p style="padding:20px">Map needs an internet connection.</p>'; return; }
-  var map = L.map('map');
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19,
+  if (!window.L) { document.getElementById('map').innerHTML = '<p style="padding:20px">The map could not load.</p>'; return; }
+  var outline = window.PLATO_BASEMAP;   // only in exported files: draw the built-in map, load no tiles
+  var closeZoom = outline ? 12 : 15;    // the outline map has no streets, so stay where towns still show
+  var map = L.map('map', {maxZoom: 19});
+  if (outline) Plato.basemap.addTo(map);
+  else L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   var icon = L.divIcon({className: '', iconSize: [22, 22], iconAnchor: [11, 22], popupAnchor: [0, -22],
     html: '<div class="sh-pin" style="background:' + color + '"></div>'});
@@ -173,10 +201,15 @@ body{display:flex;flex-direction:column}
     markers[i] = L.marker([p.lat, p.lng], {icon: icon, title: p.name}).addTo(map).bindPopup(details(p));
     pts.push([p.lat, p.lng]);
   });
-  if (pts.length) map.fitBounds(pts, {padding: [40, 40], maxZoom: 15}); else map.setView([35.2271, -80.8431], 12);
+  if (pts.length) map.fitBounds(pts, {padding: [40, 40], maxZoom: closeZoom}); else map.setView([35.2271, -80.8431], 12);
+  if (outline && pts.some(function (p) { return !outline.regions.some(function (b) {
+    return p[1] >= b[0] && p[0] >= b[1] && p[1] <= b[2] && p[0] <= b[3]; }); })) {
+    listEl.insertAdjacentHTML('afterbegin', '<p class="sh-note">Some places are outside the built-in map, so their pins sit on plain grey. ' +
+      'Click a place for its address or Google Maps link.</p>');
+  }
   listEl.addEventListener('click', function (ev) {
     var el = ev.target.closest('.sh-item'); if (!el || !markers[el.dataset.i]) return;
-    var m = markers[el.dataset.i]; map.setView(m.getLatLng(), Math.max(map.getZoom(), 15)); m.openPopup();
+    var m = markers[el.dataset.i]; map.setView(m.getLatLng(), Math.max(map.getZoom(), closeZoom)); m.openPopup();
   });
 })();
 </script>

@@ -78,7 +78,9 @@ Rules the importer follows:
 1. **Lists → Share** on a list.
 2. You get:
    - a read-only page at `/s/<share_slug>` (live while the server runs), and
-   - a self-contained file `exports/<share_slug>.html` (data embedded as JSON, Leaflet from unpkg) to send or host anywhere.
+   - a self-contained file `exports/<share_slug>.html` to send or host anywhere. Everything is inside it (about 0.5 MB), so it works without internet.
+   It draws the built-in outline map (see [Offline map](#offline-map)) instead of OpenStreetMap tiles, whose policy
+   requires a Referer that a file cannot send. Places outside the covered areas show as pins on plain grey.
 3. Click **Share** again after changes to refresh the file. **Stop sharing** turns the page off.
 
 Shared output contains only public fields: name, address, coordinates, Google Maps link, tags, price,
@@ -158,7 +160,7 @@ Sources: Natural Earth (public domain) and the Philadelphia neighborhoods file f
   The browser keeps a localStorage copy and falls back to it if the server is unreachable.
 - Dates are ISO-8601 with a timezone and displayed in America/New_York.
 - Network calls: OpenStreetMap tiles, Nominatim, and (only with a key) the Claude API.
-  The exported share file additionally loads Leaflet from unpkg.
+  The exported share file loads nothing from the internet.
 
 ## API
 
