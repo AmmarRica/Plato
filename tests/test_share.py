@@ -34,6 +34,14 @@ class ShareTest(unittest.TestCase):
         path = share.export(self.doc, self.lst, folder, os.path.join(folder, "missing.css"))
         self.assertTrue(os.path.isfile(path))
 
+    def test_export_loads_nothing_from_the_internet(self):
+        """OpenStreetMap's tile policy needs a Referer, which a file on disk cannot send."""
+        html = share.render(self.doc, self.lst, css_text="")
+        self.assertNotRegex(html, r"<script[^>]+src=|<link[^>]+href=")
+        self.assertIn("window.PLATO_BASEMAP = {", html)
+        self.assertNotIn("Bridesburg", html, "neighborhoods are not passed on")
+        self.assertNotIn("PLATO_BASEMAP = {", share.render(self.doc, self.lst), "live page keeps normal tiles")
+
 
 if __name__ == "__main__":
     unittest.main()

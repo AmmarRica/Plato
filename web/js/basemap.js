@@ -1,10 +1,13 @@
 /* Offline fallback map. Drawn underneath the OpenStreetMap tiles, so it only
    shows where tiles have not loaded (no internet). Data: web/vendor/basemap/basemap.json,
-   built by tools/build_basemap.py from Natural Earth + a neighborhoods file. */
+   built by tools/build_basemap.py from Natural Earth + a neighborhoods file.
+   Exported share files (plato/share.py) inline this script with the data in
+   window.PLATO_BASEMAP; there it is the only map and nothing is fetched. */
 (function () {
   'use strict';
-  var Plato = window.Plato, esc = Plato.util.esc;
-  var data = null, loading = null;
+  var Plato = window.Plato = window.Plato || {};
+  var esc = Plato.util ? Plato.util.esc : function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  var data = window.PLATO_BASEMAP || null, loading = data && Promise.resolve(data);
   var STYLE = {
     land: { stroke: false, fillColor: '#f2efe9', fillOpacity: 1 },
     urban: { stroke: false, fillColor: '#e6e1d8', fillOpacity: 1 },
@@ -47,11 +50,11 @@
     var hoods = L.layerGroup(data.hood_labels.map(function (p) { return label(p, 'hood'); }));
     var sync = function () {
       var z = map.getZoom();
-      if (z >= 13) { map.addLayer(hoods); map.removeLayer(cities); } else { map.addLayer(cities); map.removeLayer(hoods); }
+      if (z >= 13 && data.hood_labels.length) { map.addLayer(hoods); map.removeLayer(cities); } else { map.addLayer(cities); map.removeLayer(hoods); }
     };
     map.on('zoomend', sync);
     sync();
-    if (map.attributionControl) map.attributionControl.addAttribution('offline map: Natural Earth, OpenDataPhilly');
+    if (map.attributionControl) map.attributionControl.addAttribution('offline map: ' + (window.PLATO_BASEMAP ? data.sources : 'Natural Earth, OpenDataPhilly'));
   }
 
   Plato.basemap = { addTo: function (map) { load().then(function () { draw(map); }); } };
