@@ -166,6 +166,7 @@ Sources: Natural Earth (public domain) and the Philadelphia neighborhoods file f
 
 | Endpoint | Purpose |
 |---|---|
+| `GET /api/tile` | Counts and today's place to try, for the widget on the phone's home screen |
 | `GET /api/data`, `PUT /api/data` | Whole document (the server keeps its own `geocode_cache`) |
 | `POST /api/geocode {q}` | Cached, rate-limited Nominatim search |
 | `POST /api/import` (multipart), `GET /api/import/<id>`, `POST /api/import/commit {import_id}` | Takeout preview, progress, commit |

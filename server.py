@@ -11,14 +11,15 @@ import re
 import sys
 import threading
 import urllib.parse
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
-from plato import aiden, ask, env, share, takeout             # noqa: E402
+from plato import aiden, ask, env, share, takeout, tile       # noqa: E402
 from plato.geocode import GeocodeError, Geocoder        # noqa: E402
-from plato.store import Store, new_id, now_iso          # noqa: E402
+from plato.store import TZ, Store, new_id, now_iso      # noqa: E402
 
 env.load_env(os.path.join(ROOT, ".env"))
 WEB_DIR = os.path.join(ROOT, "web")
@@ -191,6 +192,8 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as err:
                 raise ApiError(400, str(err))
             return self.send_json({"ok": True, "saved_at": now_iso()})
+        if name == "tile" and method in ("GET", "HEAD"):   # the tile on the phone's home screen
+            return self.send_json(tile.tile(STORE.snapshot(), datetime.now(TZ).date()))
         if name == "config" and method == "GET":
             return self.send_json({"ok": True, "ai": ask.available()})
         if name == "geocode" and method == "POST":
