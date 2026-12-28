@@ -69,6 +69,14 @@ class ServerTest(unittest.TestCase):
         self.assertNotIn(b"Ask for the bar", page)
         self.assertEqual(self.call("POST", "/api/share/nope")[0], 404)
 
+    def test_tile_has_counts_and_a_place(self):
+        self.call("PUT", "/api/data", sample_doc())
+        status, body = self.call("GET", "/api/tile")
+        self.assertEqual((status, body["app"]), (200, "Plato"))
+        self.assertEqual([(f["value"], f["label"]) for f in body["faces"]], [("2", "places to try"), ("3", "places saved")])
+        self.assertIn(body["faces"][0]["detail"], ("Today: Leah & Louise", "Today: No Pin Diner"))
+        self.assertNotIn("secret", json.dumps(body))
+
     def test_bad_requests(self):
         self.assertEqual(self.call("PUT", "/api/data", {"places": 3})[0], 400)
         self.assertEqual(self.call("GET", "/api/nothing")[0], 404)
