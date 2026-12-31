@@ -188,3 +188,8 @@ web/          index.html  css/plato.css  js/*.js  vendor/leaflet  vendor/leaflet
 
 `web/css/aiden-bootstrap.css` is the look shared by all of Ammar's apps (design rule D-009), an unchanged copy of
 `Advisor/aiden-bootstrap.css`. When the Advisor copy changes, copy it again. Plato's own styles go in `web/css/plato.css`.
+
+## Full screen on the phone
+**Full screen** is the last tab at the bottom. It hides the browser's address bar and buttons; the same place says **Exit full** (the phone's Back gesture works too).
+The code is `web/js/fullscreen.js`, the same file in every child.
+A page reload ends full screen (a browser rule); the next tap on the page brings it back. Not shown with a mouse, or on an iPhone, which can't do it.
